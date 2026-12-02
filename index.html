@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- SOLO STUDIO — одностраничный сайт. Тексты: js/i18n.js (EN/UA) + словарь ALT в js/main.js. Стили: css/style.css -->
+<title data-i18n="meta.title">SOLO STUDIO — Digital design</title>
+<meta name="theme-color" content="#0b0b0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;600;800;900&family=Golos+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="img/favicon/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="ui.skip">Skip to content</a>
+
+<header class="hdr">
+  <a class="hdr-logo" href="#top">SOLO STUDIO<i></i></a>
+  <nav class="hdr-nav" aria-label="Main">
+    <a href="#work" data-i18n="nav.work">Work</a>
+    <a href="#services" data-i18n="nav.services">Services</a>
+    <a href="#about" data-i18n="nav.about">About</a>
+    <a href="#contact" data-i18n="nav.contact">Contact</a>
+  </nav>
+  <span class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="uk" aria-pressed="false">UA</button>
+  </span>
+</header>
+
+<main id="main">
+  <!-- 1. Первый экран -->
+  <!-- Первый экран замирает, при скролле справа выезжает красная панель (js/main.js ставит --p от 0 до 1) -->
+  <div class="pin">
+  <div class="pin-stick">
+  <section class="hero" id="top">
+    <figure class="hero-photo"><img src="img/photo/portrait-profile.webp" alt="Portrait of Olha Pustova" data-i18n-alt="about.photo"></figure>
+    <div class="hero-in">
+      <p class="tag"><i class="dot"></i><span data-i18n="alt.kicker">Independent digital designer</span></p>
+      <h1 class="hero-h" aria-label="SOLO STUDIO — Digital design">
+        <span class="ln">SOLO</span>
+        <span class="ln">STUDIO</span>
+        <span class="ln ln-sm" data-i18n="hero.label">Digital design</span>
+      </h1>
+      <div class="hero-foot">
+        <p class="hero-lead" data-i18n="alt.lead">Websites, landing pages and online stores for entrepreneurs, public figures and events.</p>
+        <p class="cap" data-i18n="hero.place">Ukraine · Europe · US</p>
+        <a class="btn" href="#contact"><span data-i18n="ui.cta">Discuss a project</span><i>↗</i></a>
+      </div>
+    </div>
+  </section>
+  <aside class="slide" aria-label="Solo Studio">
+    <div class="slide-in">
+      <p class="tag"><span data-i18n="alt.slideKick">(Solo Studio)</span></p>
+      <h2 class="slide-h"><span data-i18n="alt.slideH1">Ideas</span><span data-i18n="alt.slideH2">that</span><span data-i18n="alt.slideH3">sell.</span></h2>
+      <div class="slide-foot">
+        <p data-i18n="alt.slideP">I turn your business into a clear website that people remember and want to contact.</p>
+        <a class="btn btn-light" href="#work"><span data-i18n="alt.slideBtn">See work</span><i>↓</i></a>
+      </div>
+      <figure class="slide-img"><img src="img/work/trust.jpg" alt="" loading="eager"><figcaption>Trust Realty Phuket <span>Website · 2026</span></figcaption></figure>
+    </div>
+  </aside>
+  </div>
+  <div class="pin-space" aria-hidden="true"></div>
+
+  <!-- 2. Манифест: заезжает поверх закреплённого первого экрана -->
+  <section class="sec light manifesto">
+    <div class="wrap">
+      <p class="eyebrow"><span>(01)</span> <span data-i18n="alt.approach">Approach</span></p>
+      <p class="mani rv" data-i18n="about.p2">I think like a marketer. Structure, competitors and your unique selling point come first, and design follows.</p>
+    </div>
+  </section>
+  <div class="pin-tail" aria-hidden="true"></div>
+  </div>
+
+  <!-- 3. Работы: список, при наведении — превью за курсором -->
+  <section class="sec light" id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span>(02)</span> <span data-i18n="work.h">Selected work</span></p>
+        <h2 class="big rv" data-i18n="alt.workH">Work that sells</h2>
+      </div>
+      <ol class="idx">
+        <li><a href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener" data-img="img/work/wellness.webp"><span class="n">01</span><span class="t">Wellness Wave</span><span class="g" data-i18n="work.1.tag">Branding · Website</span><span class="y">2026</span><img src="img/work/wellness.webp" alt="" loading="lazy"></a></li>
+        <li><a href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener" data-img="img/work/trust.jpg"><span class="n">02</span><span class="t">Trust Realty Phuket</span><span class="g" data-i18n="work.tagSite">Website</span><span class="y">2026</span><img src="img/work/trust.jpg" alt="" loading="lazy"></a></li>
+        <li><a href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener" data-img="img/work/laperla.jpg"><span class="n">03</span><span class="t">La Perla</span><span class="g" data-i18n="work.tagShop">Online store</span><span class="y">2025</span><img src="img/work/laperla.jpg" alt="" loading="lazy"></a></li>
+        <li><a href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener" data-img="img/work/zilarra.jpg"><span class="n">04</span><span class="t">ZIL’ARRA</span><span class="g" data-i18n="work.tagShop">Online store</span><span class="y">2025</span><img src="img/work/zilarra.jpg" alt="" loading="lazy"></a></li>
+        <li><a href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener" data-img="img/work/odeja.jpg"><span class="n">05</span><span class="t">ODEJA</span><span class="g" data-i18n="work.tagShop">Online store</span><span class="y">2024</span><img src="img/work/odeja.jpg" alt="" loading="lazy"></a></li>
+        <li><a href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener" data-img="img/work/reelsgive.webp"><span class="n">06</span><span class="t">ReelsGive</span><span class="g" data-i18n="work.tagDeck">Presentation</span><span class="y">2025</span><img src="img/work/reelsgive.webp" alt="" loading="lazy"></a></li>
+      </ol>
+      <p class="more"><a class="link" href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener"><span data-i18n="ui.backWork">All work</span> <i>↗</i></a></p>
+    </div>
+    <figure class="peek" aria-hidden="true"><img alt=""></figure>
+  </section>
+
+  <!-- Крупная фраза: прилипает к экрану, и следующий (тёмный) блок проезжает под ней -->
+  <div class="statement" aria-hidden="true">
+    <div class="statement-bg"></div>
+    <p class="statement-t"><span class="st-a" data-i18n="alt.st1">Design</span><span class="st-b" data-i18n="alt.st2">that sells</span></p>
+  </div>
+
+  <!-- 4. Услуги -->
+  <section class="sec dark" id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><span>(03)</span> <span data-i18n="nav.services">Services</span></p>
+        <h2 class="big rv" data-i18n="svc.lead">Websites your clients understand and you can easily manage.</h2>
+      </div>
+      <ol class="svc">
+        <li class="rv"><span class="n">01</span><h3 data-i18n="svc.1.t">Landing page</h3><p data-i18n="svc.1.p"></p><span class="m"><span data-i18n="svc.1.time"></span><b data-i18n="svc.1.price"></b></span></li>
+        <li class="rv"><span class="n">02</span><h3 data-i18n="svc.2.t">Website</h3><p data-i18n="svc.2.p"></p><span class="m"><span data-i18n="svc.2.time"></span><b data-i18n="svc.2.price"></b></span></li>
+        <li class="rv"><span class="n">03</span><h3 data-i18n="svc.3.t">Online store</h3><p data-i18n="svc.3.p"></p><span class="m"><span data-i18n="svc.3.time"></span><b data-i18n="svc.3.price"></b></span></li>
+        <li class="rv"><span class="n">04</span><h3 data-i18n="svc.4.t">Presentation</h3><p data-i18n="svc.4.p"></p><span class="m"><span data-i18n="svc.4.time"></span><b data-i18n="svc.4.price"></b></span></li>
+      </ol>
+      <p class="note" data-i18n="svc.note"></p>
+
+      <!-- 5. Процесс -->
+      <div class="proc">
+        <div class="sec-head">
+          <p class="eyebrow"><span>(04)</span> <span data-i18n="alt.process">Process</span></p>
+          <h2 class="big rv" data-i18n="proc.h">How we start a project</h2>
+        </div>
+        <ol class="steps">
+          <li class="rv"><span class="n">01</span><h3 data-i18n="proc.1.t"></h3><p data-i18n="proc.1.p"></p></li>
+          <li class="rv"><span class="n">02</span><h3 data-i18n="proc.2.t"></h3><p data-i18n="proc.2.p"></p></li>
+          <li class="rv"><span class="n">03</span><h3 data-i18n="proc.3.t"></h3><p data-i18n="proc.3.p"></p></li>
+          <li class="rv"><span class="n">04</span><h3 data-i18n="proc.4.t"></h3><p data-i18n="proc.4.p"></p></li>
+          <li class="rv"><span class="n">05</span><h3 data-i18n="proc.5.t"></h3><p data-i18n="proc.5.p"></p></li>
+          <li class="rv"><span class="n">06</span><h3 data-i18n="proc.6.t"></h3><p data-i18n="proc.6.p"></p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. С кем работаю -->
+  <section class="sec light who">
+    <div class="wrap">
+      <p class="eyebrow"><span>(05)</span> <span data-i18n="who.h">Who I work with</span></p>
+      <ul class="who-list">
+        <li class="rv"><h3 data-i18n="who.1.t">Entrepreneurs</h3><p data-i18n="who.1.p"></p></li>
+        <li class="rv"><h3 data-i18n="who.2.t">Public figures</h3><p data-i18n="who.2.p"></p></li>
+        <li class="rv"><h3 data-i18n="who.3.t">Events</h3><p data-i18n="who.3.p"></p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Обо мне -->
+  <section class="sec light about" id="about">
+    <div class="wrap about-grid">
+      <div>
+        <p class="eyebrow"><span>(06)</span> <span data-i18n="about.eyebrow">About</span></p>
+        <p class="cap about-role" data-i18n="about.role">Olha Pustova · Founder & designer</p>
+        <figure class="about-photo rv"><img src="img/photo/portrait-suit.webp" alt="Olha Pustova" data-i18n-alt="about.photo"></figure>
+      </div>
+      <div>
+        <p class="about-p rv" data-i18n="about.p1"></p>
+        <dl class="stats">
+          <div class="rv"><dt>7+</dt><dd data-i18n="about.s1">years in digital design</dd></div>
+          <div class="rv"><dt>50+</dt><dd data-i18n="about.s2">projects delivered</dd></div>
+          <div class="rv"><dt>UA·EU·US</dt><dd data-i18n="about.s3">clients</dd></div>
+        </dl>
+        <blockquote class="quote rv"><p data-i18n="about.quote"></p><cite data-i18n="about.author"></cite></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FAQ: вопросы строит js/main.js из faq.items -->
+  <section class="sec light faq">
+    <div class="wrap faq-grid">
+      <div>
+        <p class="eyebrow"><span>(07)</span> <span data-i18n="faq.h">FAQ</span></p>
+        <h2 class="big rv" data-i18n="alt.faqH">Questions before we start</h2>
+      </div>
+      <div class="faq-list" id="faq"></div>
+    </div>
+  </section>
+
+  <!-- 9. Финал -->
+  <section class="final" id="contact">
+    <div class="wrap">
+      <p class="eyebrow"><span>(08)</span> <span data-i18n="cta.eyebrow">Contact</span></p>
+      <h2 class="final-h"><span data-i18n="cta.h1">Let’s create</span><br><span class="red" data-i18n="cta.h2">something iconic</span></h2>
+      <div class="final-row">
+        <p data-i18n="cta.p"></p>
+        <a class="btn" href="https://t.me/dsg_pustova" target="_blank" rel="noopener"><span data-i18n="ui.cta">Discuss a project</span><i>↗</i></a>
+      </div>
+      <ul class="socials">
+        <li><a href="https://t.me/dsg_pustova" target="_blank" rel="noopener">Telegram <i>↗</i></a></li>
+        <li><a href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener">Behance <i>↗</i></a></li>
+        <li><a href="https://linkedin.com/in/olga-pustova-a17074236" target="_blank" rel="noopener">LinkedIn <i>↗</i></a></li>
+      </ul>
+    </div>
+    <div class="giant" aria-hidden="true">SOLO STUDIO</div>
+    <footer class="foot wrap">
+      <span>© <span class="year">2026</span> SOLO STUDIO</span>
+      <a href="#top" data-i18n="ui.top">Back to top</a>
+    </footer>
+  </section>
+</main>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

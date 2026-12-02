@@ -1,0 +1,196 @@
+/* Альтернативная главная: язык, превью работ за курсором, FAQ, появление при скролле. */
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  // Новые строки, которых нет на основном сайте
+  const ALT = {
+    en: {
+      'alt.kicker': 'Independent digital designer',
+      'alt.lead': 'Websites, landing pages and online stores for entrepreneurs, public figures and events.',
+      'alt.approach': 'Approach',
+      'alt.workH': 'Work that sells',
+      'alt.process': 'Process',
+      'alt.faqH': 'Questions before we start',
+      'alt.slideKick': '(Solo Studio)',
+      'alt.slideH1': 'Ideas', 'alt.slideH2': 'that', 'alt.slideH3': 'sell.',
+      'alt.slideP': 'I turn your business into a clear website that people remember and want to contact.',
+      'alt.slideBtn': 'See work',
+      'alt.st1': 'Design', 'alt.st2': 'that sells'
+    },
+    uk: {
+      'alt.kicker': 'Незалежна діджитал-дизайнерка',
+      'alt.lead': 'Сайти, лендинги та інтернет-магазини для підприємців, публічних людей і подій.',
+      'alt.approach': 'Підхід',
+      'alt.workH': 'Роботи, що продають',
+      'alt.process': 'Процес',
+      'alt.faqH': 'Питання перед стартом',
+      'alt.slideKick': '(Solo Studio)',
+      'alt.slideH1': 'Ідеї,', 'alt.slideH2': 'що', 'alt.slideH3': 'продають.',
+      'alt.slideP': 'Перетворюю ваш бізнес на зрозумілий сайт, який запам’ятовують і з якого хочеться написати.',
+      'alt.slideBtn': 'Дивитись роботи',
+      'alt.st1': 'Дизайн,', 'alt.st2': 'що продає'
+    }
+  };
+
+  const shot = /[?&]shot\b/.test(location.search);
+  if (shot) document.documentElement.classList.add('shot');
+  else addEventListener('load', () => document.documentElement.classList.add('smooth'));
+  const q = new URLSearchParams(location.search).get('lang');
+  let lang = (q || localStorage.getItem('lang')) === 'uk' ? 'uk' : 'en';
+  const t = k => {
+    const d = window.I18N || {};
+    const v = ALT[lang][k] ?? (d[lang] || {})[k] ?? ALT.en[k] ?? (d.en || {})[k];
+    return typeof v === 'string' ? v.replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1') : v;
+  };
+
+  // Без висячих предлогов: короткие слова (1–2 буквы, а также для/від/без/під/про/що/та/або, the/and/for…)
+  // склеиваются со следующим словом неразрывным пробелом; перед тире — тоже неразрывный пробел.
+  const SHORT = /(?<=^|[\s(«"“„'])([A-Za-zА-Яа-яЁёЇїІіЄєҐґ’']{1,2}|для|від|без|над|під|про|при|через|що|та|або|чи|не|the|and|for|with|from|your|our)[ \t\n]+/gi;
+  const typo = s => {
+    s = s.replace(SHORT, '$1 ');
+    return s.replace(/ (—|–)/g, ' $1');
+  };
+  function typoAll(root = document.body) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentElement.closest('script, style') || !n.nodeValue.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+    });
+    for (let n; (n = walker.nextNode());) { const v = typo(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+  }
+
+  function buildFaq() {
+    const items = t('faq.items') || [];
+    $('#faq').replaceChildren(...items.map((it, i) => {
+      const d = document.createElement('details');
+      if (i === 0) d.open = true;
+      d.innerHTML = `<summary><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="q"></span><i aria-hidden="true"></i></summary><p></p>`;
+      $('.q', d).textContent = it.q.replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1');
+      $('p', d).textContent = it.a.replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1');
+      return d;
+    }));
+  }
+
+  function applyLang(next) {
+    lang = next;
+    document.documentElement.lang = lang === 'uk' ? 'uk' : 'en';
+    $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
+    $$('[data-i18n-alt]').forEach(el => { const v = t(el.dataset.i18nAlt); if (v) el.alt = v; });
+    $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+    buildFaq();
+    typoAll();
+    localStorage.setItem('lang', lang);
+    document.dispatchEvent(new Event('langchange'));
+  }
+  $$('[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+  applyLang(lang);
+
+  $$('.year').forEach(el => { el.textContent = new Date().getFullYear(); });
+
+  // Появление при скролле
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
+  $$('.rv').forEach(el => io.observe(el));
+
+  // Превью работы за курсором (только мышь)
+  const peek = $('.peek');
+  if (peek && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const img = $('img', peek);
+    let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+    const loop = () => {
+      cx += (x - cx) * 0.16; cy += (y - cy) * 0.16;
+      peek.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+      raf = requestAnimationFrame(loop);
+    };
+    $$('.idx a').forEach(a => {
+      a.addEventListener('mouseenter', () => { img.src = a.dataset.img; peek.classList.add('on'); });
+      a.addEventListener('mouseleave', () => peek.classList.remove('on'));
+    });
+    addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; if (!raf) { cx = x; cy = y; loop(); } });
+  }
+
+  // Эффекты скролла: панель на первом экране (--p) и движение крупной фразы (--q)
+  if (!shot && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('fx');
+    const pin = $('.pin'), st = $('.statement'), stA = $('.st-a'), mani = $('.pin .manifesto');
+    const clamp = v => Math.min(1, Math.max(0, v));
+    // Панель: целевое положение берётся из скролла (выезд растянут на 1.7 экрана, плавный старт и финиш),
+    // а фактическое догоняет его с инерцией — движение мягкое, без рывков колесика.
+    const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    // v от 0 до 2: 0→1 панель въезжает, пауза, 1→2 уезжает влево
+    let pTarget = 0, pNow = 0, last = 0, raf = 0;
+    const glide = now => {
+      const dt = Math.min(64, now - (last || now)); last = now;
+      pNow += (pTarget - pNow) * (1 - Math.exp(-dt / 220));
+      if (Math.abs(pTarget - pNow) < 0.0004) pNow = pTarget;
+      pin.style.setProperty('--p', Math.min(1, pNow).toFixed(4));
+      pin.style.setProperty('--o', Math.max(0, pNow - 1).toFixed(4));
+      raf = pNow === pTarget ? 0 : requestAnimationFrame(glide);
+      if (!raf) last = 0;
+    };
+    let ticking = false, revealWords = null;
+    const tick = () => {
+      ticking = false;
+      if (revealWords) revealWords();
+      const vh = innerHeight;
+      const s = -pin.getBoundingClientRect().top / vh; // сколько экранов прокручено внутри .pin
+      pTarget = easeInOut(clamp(s / 1.3)) + easeInOut(clamp((s - 1.7) / 1.1));
+      if (!raf) raf = requestAnimationFrame(glide);
+      // текст первого экрана едет вверх вместе с блоком 01 (1:1 со скроллом) и гаснет ближе к верху
+      if (mani) {
+        const up = Math.max(0, vh - mani.getBoundingClientRect().top);
+        pin.style.setProperty('--up', up.toFixed(1));
+        pin.style.setProperty('--m', clamp(up / vh).toFixed(3));
+      }
+      if (st) {
+        const r = st.getBoundingClientRect();
+        st.style.setProperty('--q', clamp((vh - r.top) / (r.height + vh)).toFixed(4));
+        const next = st.nextElementSibling;
+        if (stA && next) stA.style.setProperty('--edge', (next.getBoundingClientRect().top - stA.getBoundingClientRect().top).toFixed(1));
+      }
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } };
+    // Текст 01 проявляется по словам вслед за скроллом: из размытого и прозрачного — в чёткий белый
+    let words = [];
+    const splitMani = () => {
+      const el = mani && $('.mani', mani);
+      if (!el) return;
+      el.classList.remove('rv'); el.classList.add('split');
+      // делим только по обычным пробелам: неразрывные (короткое слово + следующее) остаются в одном куске
+      const parts = el.textContent.trim().split(/[ \t\n]+/);
+      el.replaceChildren(...parts.flatMap((w, i) => {
+        const s = document.createElement('span'); s.className = 'w'; s.textContent = w;
+        return i < parts.length - 1 ? [s, document.createTextNode(' ')] : [s];
+      }));
+      words = $$('.w', el);
+      onScroll();
+    };
+    document.addEventListener('langchange', splitMani);
+    splitMani();
+    revealWords = () => {
+      if (!words.length) return;
+      const el = words[0].parentElement, r = el.getBoundingClientRect(), vh = innerHeight;
+      // старт — текст появился снизу экрана, финиш — текст стоит по центру
+      const prog = clamp((vh * 0.95 - r.top) / (vh * 0.45 + r.height / 2));
+      const spread = 5, n = words.length;
+      words.forEach((w, i) => w.style.setProperty('--w', clamp((prog * (n + spread) - i) / spread).toFixed(3)));
+    };
+
+    // хвост: сколько ещё держать фото после того, как блок 01 выехал целиком, чтобы его текст встал по центру экрана
+    const maniText = mani && $('.mani', mani);
+    const setTail = () => {
+      if (!maniText) return;
+      const textCenterFromBottom = mani.offsetHeight - (maniText.offsetTop + maniText.offsetHeight / 2);
+      document.documentElement.style.setProperty('--tail', Math.max(0, innerHeight / 2 - textCenterFromBottom).toFixed(0));
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => { setTail(); onScroll(); });
+    addEventListener('load', setTail);
+    setTail();
+    tick();
+  }
+
+  // Шапка: тень/фон после первого экрана
+  const hdr = $('.hdr');
+  addEventListener('scroll', () => hdr.classList.toggle('solid', scrollY > innerHeight * 0.6), { passive: true });
+})();
