@@ -17,7 +17,17 @@
       'alt.slideP': 'I turn your business into a clear website that people remember and want to contact.',
       'alt.slideBtn': 'See work',
       'alt.st1': 'Design', 'alt.st2': 'that sells',
-      'alt.nextCase': 'Next case', 'alt.home': 'Home'
+      'alt.nextCase': 'Next case', 'alt.home': 'Home',
+      // кейс Lumen Villas
+      'lumen.metaTitle': 'Lumen Villas — SOLO STUDIO case study',
+      'lumen.lead': 'A dark, premium website concept for a Phuket real estate agency: villas and apartments to live in, rent out or invest in.',
+      'lumen.clientV': 'Real estate agency, Phuket (concept)',
+      'lumen.serviceV': 'Concept, naming, English copy, web design, responsive layout',
+      'lumen.taskP': 'Show villas and apartments on Phuket to foreign buyers so that the site feels premium from the first screen. The visitor should quickly find the right type of home, understand how the deal works and leave a request.',
+      'lumen.solutionP': 'I built the concept on a dark background with a warm orange accent: large photos of the homes do the selling, and the orange leads the eye to the buttons. Right under the first screen the visitor chooses between villas and apartments, then sees five reasons to trust the agency, a catalog preview, services, a three-step process, FAQ and a short request form. I came up with the Lumen Villas name and logo and wrote all the copy in English.',
+      'lumen.resultP': 'A finished homepage concept for desktop and mobile: calm, expensive-looking and easy to scan. Every block leads to one action, a request for a personal selection of homes.',
+      'lumen.a1': 'Property catalog in a browser window', 'lumen.a2': 'Mobile version',
+      'lumen.g1': 'Homepage: first screen, categories and benefits', 'lumen.g2': 'Catalog, services and how it works', 'lumen.g3': 'FAQ, request form and footer'
     },
     uk: {
       'alt.kicker': 'Незалежна діджитал-дизайнерка',
@@ -31,7 +41,16 @@
       'alt.slideP': 'Перетворюю ваш бізнес на зрозумілий сайт, який запам’ятовують і з якого хочеться написати.',
       'alt.slideBtn': 'Дивитись роботи',
       'alt.st1': 'Дизайн,', 'alt.st2': 'що продає',
-      'alt.nextCase': 'Наступний кейс', 'alt.home': 'Головна'
+      'alt.nextCase': 'Наступний кейс', 'alt.home': 'Головна',
+      'lumen.metaTitle': 'Lumen Villas — кейс SOLO STUDIO',
+      'lumen.lead': 'Темна преміальна концепція сайту для агентства нерухомості на Пхукеті: вілли й апартаменти, щоб жити, здавати чи інвестувати.',
+      'lumen.clientV': 'Агентство нерухомості, Пхукет (концепція)',
+      'lumen.serviceV': 'Концепція, нейминг, тексти англійською, вебдизайн, адаптив',
+      'lumen.taskP': 'Показати вілли й апартаменти на Пхукеті іноземним покупцям так, щоб сайт виглядав преміально з першого екрана. Відвідувач має швидко знайти потрібний тип житла, зрозуміти, як проходить угода, і залишити заявку.',
+      'lumen.solutionP': 'Побудувала концепцію на темному тлі з теплим помаранчевим акцентом: продають великі фото будинків, а помаранчевий веде погляд до кнопок. Одразу під першим екраном відвідувач обирає між віллами та апартаментами, далі бачить п’ять причин довіряти агентству, прев’ю каталогу, послуги, процес у три кроки, FAQ і коротку форму заявки. Придумала назву Lumen Villas і логотип, написала всі тексти англійською.',
+      'lumen.resultP': 'Готова концепція головної для десктопа й мобільного: спокійна, дорога на вигляд і легка для перегляду. Кожен блок веде до однієї дії — заявки на персональну добірку житла.',
+      'lumen.a1': 'Каталог об’єктів у вікні браузера', 'lumen.a2': 'Мобільна версія',
+      'lumen.g1': 'Головна: перший екран, категорії та переваги', 'lumen.g2': 'Каталог, послуги й процес роботи', 'lumen.g3': 'FAQ, форма заявки й підвал'
     }
   };
 

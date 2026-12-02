@@ -27,6 +27,14 @@
       ]
     },
     {
+      id: 'lumen', title: 'Lumen Villas', tag: 'work.tagSite', year: 2026,
+      hero: { src: 'img/cases/lumen/mockup-cover.jpg', alt: 'Lumen Villas website in a browser window and on two phones: dark first screen with a villa among palms' },
+      blocks: [
+        { kind: 'wide', items: [['mockup-browser.jpg', 'Property catalog section in a browser window: photo tiles and an orange accent', 'a1'], ['mockup-phones.jpg', 'Three phones with the mobile version: catalog, first screen and request form', 'a2']] },
+        { kind: 'wide', items: [['final-1.jpg', 'First screen, villa and apartment categories, five benefits', 'g1'], ['final-2.jpg', 'Catalog preview, services and a three-step process over a villa photo', 'g2'], ['final-3.jpg', 'FAQ, request form over a kitchen photo and footer', 'g3']] }
+      ]
+    },
+    {
       id: 'laperla', title: 'La Perla', tag: 'work.tagShop', year: 2025, note: true,
       hero: { src: 'img/cases/laperla/cover.jpg', alt: 'Model in a black lace corset with the La Perla logo' },
       link: { href: 'https://luxe-lingerie-ua.com/', key: 'case.live' },
