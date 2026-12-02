@@ -16,7 +16,8 @@
       'alt.slideH1': 'Ideas', 'alt.slideH2': 'that', 'alt.slideH3': 'sell.',
       'alt.slideP': 'I turn your business into a clear website that people remember and want to contact.',
       'alt.slideBtn': 'See work',
-      'alt.st1': 'Design', 'alt.st2': 'that sells'
+      'alt.st1': 'Design', 'alt.st2': 'that sells',
+      'alt.nextCase': 'Next case', 'alt.home': 'Home'
     },
     uk: {
       'alt.kicker': 'Незалежна діджитал-дизайнерка',
@@ -29,7 +30,8 @@
       'alt.slideH1': 'Ідеї,', 'alt.slideH2': 'що', 'alt.slideH3': 'продають.',
       'alt.slideP': 'Перетворюю ваш бізнес на зрозумілий сайт, який запам’ятовують і з якого хочеться написати.',
       'alt.slideBtn': 'Дивитись роботи',
-      'alt.st1': 'Дизайн,', 'alt.st2': 'що продає'
+      'alt.st1': 'Дизайн,', 'alt.st2': 'що продає',
+      'alt.nextCase': 'Наступний кейс', 'alt.home': 'Головна'
     }
   };
 
@@ -60,8 +62,10 @@
 
   function buildFaq() {
     const items = t('faq.items') || [];
+    if (!$('#faq')) return;
     $('#faq').replaceChildren(...items.map((it, i) => {
       const d = document.createElement('details');
+      d.style.setProperty('--i', i);
       if (i === 0) d.open = true;
       d.innerHTML = `<summary><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="q"></span><i aria-hidden="true"></i></summary><p></p>`;
       $('.q', d).textContent = it.q.replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1');
@@ -91,6 +95,34 @@
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
   $$('.rv').forEach(el => io.observe(el));
+  // порядковый номер в списке — для появления по очереди
+  $$('.svc li, .steps li, .who-list li, .stats > div').forEach(el => el.style.setProperty('--i', [...el.parentElement.children].indexOf(el)));
+
+  // Цифры «7+», «50+» считаются от нуля, когда блок появился
+  const countIo = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    countIo.unobserve(e.target);
+    $$('dt', e.target).forEach(dt => {
+      const m = dt.textContent.match(/^(\d+)(.*)$/);
+      if (!m || shot) return;
+      const to = +m[1], rest = m[2], t0 = performance.now(), dur = 1600;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+        dt.textContent = Math.round(to * e) + rest;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }), { threshold: 0.4 });
+  $$('.stats').forEach(el => countIo.observe(el));
+
+  // Гигантская надпись в футере — по буквам, чтобы поднимать их волной
+  $$('.giant').forEach(g => {
+    g.setAttribute('aria-label', g.textContent);
+    g.replaceChildren(...[...g.textContent].map(c => {
+      const s = document.createElement('span'); s.className = 'ch'; s.textContent = c === ' ' ? ' ' : c; return s;
+    }));
+  });
 
   // Превью работы за курсором (только мышь)
   const peek = $('.peek');
@@ -113,6 +145,7 @@
   if (!shot && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('fx');
     const pin = $('.pin'), st = $('.statement'), stA = $('.st-a'), mani = $('.pin .manifesto');
+    const whoH = $$('.who-list h3'), aboutPh = $('.about-photo'), giantCh = $$('.giant .ch'), parImgs = $$('.par');
     const clamp = v => Math.min(1, Math.max(0, v));
     // Панель: целевое положение берётся из скролла (выезд растянут на 1.7 экрана, плавный старт и финиш),
     // а фактическое догоняет его с инерцией — движение мягкое, без рывков колесика.
@@ -133,14 +166,42 @@
       ticking = false;
       if (revealWords) revealWords();
       const vh = innerHeight;
-      const s = -pin.getBoundingClientRect().top / vh; // сколько экранов прокручено внутри .pin
-      pTarget = easeInOut(clamp(s / 1.3)) + easeInOut(clamp((s - 1.7) / 1.1));
-      if (!raf) raf = requestAnimationFrame(glide);
+      if (pin) {
+        const s = -pin.getBoundingClientRect().top / vh; // сколько экранов прокручено внутри .pin
+        pTarget = easeInOut(clamp(s / 1.3)) + easeInOut(clamp((s - 1.7) / 1.1));
+        if (!raf) raf = requestAnimationFrame(glide);
+      }
+      // картинки кейса: лёгкий параллакс внутри рамки
+      parImgs.forEach(f => {
+        const r = f.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < vh) f.style.setProperty('--py', (((r.top + r.height / 2) / vh - 0.5) * -8).toFixed(2));
+      });
       // текст первого экрана едет вверх вместе с блоком 01 (1:1 со скроллом) и гаснет ближе к верху
       if (mani) {
         const up = Math.max(0, vh - mani.getBoundingClientRect().top);
         pin.style.setProperty('--up', up.toFixed(1));
         pin.style.setProperty('--m', clamp(up / vh).toFixed(3));
+      }
+      // «С кем работаю»: соседние слова едут в разные стороны
+      whoH.forEach((h, i) => {
+        const r = h.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        const p = (r.top + r.height / 2 - vh / 2) / vh;
+        h.style.setProperty('--dx', (p * (i % 2 ? -1 : 1) * Math.min(120, innerWidth * 0.08)).toFixed(1));
+      });
+      // фото «Обо мне»: картинка внутри рамки едет медленнее страницы
+      if (aboutPh) {
+        const r = aboutPh.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < vh) aboutPh.style.setProperty('--py', (((r.top + r.height / 2) / vh - 0.5) * -10).toFixed(2));
+      }
+      // гигантская надпись: буквы поднимаются волной, пока футер выезжает снизу
+      if (giantCh.length) {
+        const r = giantCh[0].parentElement.getBoundingClientRect();
+        // финиш — самый низ страницы: тогда надпись стоит на месте целиком
+        const endTop = r.top + (document.documentElement.scrollHeight - vh - scrollY);
+        const g = clamp((vh - r.top) / Math.max(1, vh - endTop));
+        const n = giantCh.length, spread = 4;
+        giantCh.forEach((c, i) => c.style.setProperty('--g', clamp((g * (n + spread) - i) / spread).toFixed(3)));
       }
       if (st) {
         const r = st.getBoundingClientRect();
@@ -188,6 +249,40 @@
     addEventListener('load', setTail);
     setTail();
     tick();
+  }
+
+  // Форма заявки → Cloudflare Worker → Telegram (тот же обработчик, что на основном сайте)
+  const FORM_ENDPOINT = 'https://solo-studio-form.dsg-pustovaya.workers.dev/';
+  const form = $('#form');
+  if (form) {
+    const fields = [{ input: $('#fName'), err: $('#eName') }, { input: $('#fContact'), err: $('#eContact') }];
+    const check = f => {
+      const bad = !f.input.value.trim();
+      f.input.setAttribute('aria-invalid', String(bad));
+      f.err.classList.toggle('show', bad);
+      return !bad;
+    };
+    fields.forEach(f => f.input.addEventListener('input', () => { if (f.input.getAttribute('aria-invalid') === 'true') check(f); }));
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      $('#eSend').classList.remove('show');
+      if (!fields.map(check).every(Boolean)) { fields.find(f => f.input.getAttribute('aria-invalid') === 'true').input.focus(); return; }
+      const data = Object.fromEntries(new FormData(form));
+      const done = () => { form.classList.add('sent'); form.reset(); $('.done', form).focus({ preventScroll: true }); };
+      if (data.website) { done(); return; } // поле-ловушку заполнил бот
+      Object.assign(data, { lang, page: location.pathname, createdAt: new Date().toISOString() });
+      const btn = $('button[type="submit"]', form);
+      btn.disabled = true;
+      try {
+        const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        if (!r.ok) throw new Error(r.status);
+        done();
+      } catch (err) {
+        $('#eSend').classList.add('show');
+      } finally {
+        btn.disabled = false;
+      }
+    });
   }
 
   // Шапка: тень/фон после первого экрана
