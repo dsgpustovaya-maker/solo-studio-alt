@@ -272,7 +272,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* текст первого экрана уезжает вверх и гаснет уже наверху */
 .fx .hero-in { transform: translate(calc((var(--p, 0) - var(--o, 0)) * -14%), calc(var(--up, 0) * -1px)); opacity: calc(1.25 - var(--m, 0) * 1.6); }
 .fx .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--navy); opacity: calc(var(--m, 0) * .55); pointer-events: none; }
-.fx .slide { display: block; position: absolute; inset: 0; z-index: 5; background: var(--red); color: #fff;
+.fx .slide { display: block; position: absolute; inset: 0; z-index: 5; overflow: hidden; background: var(--red); color: #fff;
   transform: translate(calc((1 - var(--p, 0)) * 100%), calc(var(--o, 0) * -100%)); box-shadow: 0 0 80px rgba(0,0,0, calc(.4 * var(--p, 0) * (1 - var(--o, 0)))); }
 .slide-in { height: 100%; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: var(--pad); padding: 120px var(--pad) 48px; }
 .slide .tag { color: rgba(255,255,255,.85); }
