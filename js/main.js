@@ -215,7 +215,8 @@
       // фото «Обо мне»: картинка внутри рамки едет медленнее страницы
       if (aboutPh) {
         const r = aboutPh.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < vh) aboutPh.style.setProperty('--py', (((r.top + r.height / 2) / vh - 0.5) * -10).toFixed(2));
+        // снизу экрана фото опущено на 8%, к верху экрана поднимается до своего места (0) — голова всегда целиком
+        if (r.bottom > 0 && r.top < vh) aboutPh.style.setProperty('--py', (clamp((r.top + r.height / 2) / vh) * 8).toFixed(2));
       }
       // гигантская надпись: буквы поднимаются волной, пока футер выезжает снизу
       if (giantCh.length) {
