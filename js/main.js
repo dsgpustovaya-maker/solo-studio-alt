@@ -175,7 +175,7 @@
   if (!shot && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('fx');
     const pin = $('.pin'), st = $('.statement'), stA = $('.st-a'), mani = $('.pin .manifesto');
-    const whoH = $$('.who-list h3'), aboutPh = $('.about-photo'), giantCh = $$('.giant .ch'), parImgs = $$('.par');
+    const aboutPh = $('.about-photo'), giantCh = $$('.giant .ch'), parImgs = $$('.par');
     const clamp = v => Math.min(1, Math.max(0, v));
     // Панель: целевое положение берётся из скролла (выезд растянут на 1.7 экрана, плавный старт и финиш),
     // а фактическое догоняет его с инерцией — движение мягкое, без рывков колесика.
@@ -212,14 +212,6 @@
         pin.style.setProperty('--up', up.toFixed(1));
         pin.style.setProperty('--m', clamp(up / vh).toFixed(3));
       }
-      // «С кем работаю»: соседние слова едут в разные стороны
-      whoH.forEach((h, i) => {
-        const r = h.getBoundingClientRect();
-        if (r.bottom < -100 || r.top > vh + 100) return;
-        // сдвиг только вправо (0…max), чтобы начало слова не обрезалось краем колонки; соседние едут навстречу друг другу
-        const p = clamp((r.top + r.height / 2) / vh);
-        h.style.setProperty('--dx', ((i % 2 ? 1 - p : p) * Math.min(90, innerWidth * 0.06)).toFixed(1));
-      });
       // фото «Обо мне»: картинка внутри рамки едет медленнее страницы
       if (aboutPh) {
         const r = aboutPh.getBoundingClientRect();

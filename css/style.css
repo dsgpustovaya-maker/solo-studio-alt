@@ -412,9 +412,6 @@ main { overflow-x: clip; }
   transition: background-size 1.3s var(--ease) calc(var(--i, 0) * 120ms + .35s), -webkit-text-stroke-color .8s calc(var(--i, 0) * 120ms + .35s); }
 .steps li.in .n { background-size: 100% 100%; -webkit-text-stroke-color: var(--red); }
 
-/* с кем работаю: слова едут в разные стороны вслед за скроллом (--dx) */
-.who-list li { overflow: hidden; }
-.who-list h3 { translate: calc(var(--dx, 0) * 1px) 0; }
 
 /* обо мне: фото открывается шторкой снизу, внутри лёгкий параллакс (--py) */
 .about-photo.rv { opacity: 1; transform: none; clip-path: inset(100% 0 0 0 round 14px); transition: clip-path 1.4s var(--ease); }
