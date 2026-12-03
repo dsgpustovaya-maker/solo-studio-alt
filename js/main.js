@@ -110,10 +110,21 @@
   $$('.year').forEach(el => { el.textContent = new Date().getFullYear(); });
 
   // Появление при скролле
+  // Элементы, которые проявляются из-под маски (clip-path), до появления полностью скрыты —
+  // браузер не считает их видимыми, поэтому за ними следим через родителя.
+  const MASKED = '.big.rv, .about-photo.rv';
+  const watchFor = new Map();
   const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    if (!e.isIntersecting) return;
+    (watchFor.get(e.target) || [e.target]).forEach(el => el.classList.add('in'));
+    io.unobserve(e.target);
   }), { threshold: 0.15, rootMargin: '0px 0px -5% 0px' });
-  $$('.rv').forEach(el => io.observe(el));
+  $$('.rv').forEach(el => {
+    if (!el.matches(MASKED)) return io.observe(el);
+    const host = el.parentElement;
+    if (!watchFor.has(host)) { watchFor.set(host, []); io.observe(host); }
+    watchFor.get(host).push(el);
+  });
   // порядковый номер в списке — для появления по очереди
   $$('.svc li, .steps li, .who-list li, .stats > div').forEach(el => el.style.setProperty('--i', [...el.parentElement.children].indexOf(el)));
 
@@ -205,8 +216,9 @@
       whoH.forEach((h, i) => {
         const r = h.getBoundingClientRect();
         if (r.bottom < -100 || r.top > vh + 100) return;
-        const p = (r.top + r.height / 2 - vh / 2) / vh;
-        h.style.setProperty('--dx', (p * (i % 2 ? -1 : 1) * Math.min(120, innerWidth * 0.08)).toFixed(1));
+        // сдвиг только вправо (0…max), чтобы начало слова не обрезалось краем колонки; соседние едут навстречу друг другу
+        const p = clamp((r.top + r.height / 2) / vh);
+        h.style.setProperty('--dx', ((i % 2 ? 1 - p : p) * Math.min(90, innerWidth * 0.06)).toFixed(1));
       });
       // фото «Обо мне»: картинка внутри рамки едет медленнее страницы
       if (aboutPh) {
