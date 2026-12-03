@@ -142,4 +142,7 @@
       <a href="index.html" data-i18n="alt.home">Home</a>
     </footer>
   </section>`;
+
+  // та же единственная закреплённая кнопка связи, что и на главной
+  main.insertAdjacentHTML('afterend', `<a class="fab btn" href="index.html#contact" aria-hidden="true" tabindex="-1"><span data-i18n="ui.cta">Discuss a project</span><i>↗</i></a>`);
 })();

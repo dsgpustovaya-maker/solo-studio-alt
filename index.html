@@ -129,6 +129,8 @@
         <li class="rv"><span class="n">04</span><h3 data-i18n="svc.4.t">Presentation</h3><p data-i18n="svc.4.p"></p><span class="m"><span data-i18n="svc.4.time"></span><b data-i18n="svc.4.price"></b></span></li>
       </ol>
       <p class="note" data-i18n="svc.note"></p>
+      <!-- Калькулятор стоимости: окно #calc внизу страницы, логика — js/main.js -->
+      <p class="calc-cta rv"><button class="btn" type="button" data-open-calc><span data-i18n="calc.open">Estimate the cost</span><i>→</i></button><span data-i18n="calc.ctaNote">6 questions · about a minute</span></p>
 
       <!-- 5. Процесс -->
       <div class="proc">
@@ -240,6 +242,22 @@
     </footer>
   </section>
 </main>
+
+<!-- Одна кнопка связи, закреплена внизу экрана со второго экрана; прячется у формы контактов -->
+<a class="fab btn" href="#contact" aria-hidden="true" tabindex="-1"><span data-i18n="ui.cta">Discuss a project</span><i>↗</i></a>
+
+<!-- Калькулятор стоимости: 6 вопросов → вилка и срок → «Отримати точний розрахунок» подставляет ответы в форму -->
+<dialog class="calc" id="calc" aria-labelledby="calcH">
+  <button class="calc-x" type="button" data-close-calc aria-label="Close">×</button>
+  <p class="eyebrow" id="calcStep"></p>
+  <div class="calc-bar"><i id="calcBar"></i></div>
+  <h2 id="calcH"></h2>
+  <div class="calc-body" id="calcBody" aria-live="polite"></div>
+  <div class="calc-nav" id="calcNav">
+    <button class="calc-back" type="button" id="calcBack"><span data-i18n="calc.back">← Back</span></button>
+    <button class="btn" type="button" id="calcNext"><span data-i18n="calc.next">Next</span><i>→</i></button>
+  </div>
+</dialog>
 
 <script src="js/i18n.js"></script>
 <script src="js/main.js"></script>

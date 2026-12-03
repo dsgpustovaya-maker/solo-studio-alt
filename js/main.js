@@ -352,6 +352,182 @@
     });
   }
 
+  // Калькулятор стоимости (как на основном сайте): 6 вопросов → вилка и срок.
+  // «Отримати точний розрахунок» закрывает окно, выбирает услугу в форме и вписывает ответы в сообщение.
+  const PRICES = {
+    en: { base: { landing: [900, 1600], website: [2000, 4000], store: [3000, 6000], deck: [600, 1200] },
+      size: { landing: [1, 1.25, 1.5], website: [1, 1.4, 1.9], store: [1, 1.2, 1.5], deck: [1, 1.4, 1.9] },
+      content: [1, 1.1, 1.25], lang: 0.22, anim: 0.12, pay: [150, 300], fill: 50, urgent: 0.25,
+      budget: [[0, 1000], [1000, 3000], [3000, 6000], [6000, Infinity]] },
+    uk: { base: { landing: [500, 900], website: [1000, 2000], store: [1800, 3500], deck: [250, 500] },
+      size: { landing: [1, 1.25, 1.5], website: [1, 1.4, 1.9], store: [1, 1.2, 1.5], deck: [1, 1.4, 1.9] },
+      content: [1, 1.1, 1.25], lang: 0.22, anim: 0.12, pay: [100, 200], fill: 30, urgent: 0.25,
+      budget: [[0, 500], [500, 1500], [1500, 3000], [3000, Infinity]] }
+  };
+  const calc = $('#calc');
+  if (calc) {
+    const TYPES = ['landing', 'website', 'store', 'deck'];
+    const RESULT = 6; // шаги 0–5 — вопросы, 6 — итог
+    const cs = { step: 0, type: null, size: null, content: null, extras: new Set(), urgent: null, budget: null };
+    const extrasFor = type => ({ landing: ['lang', 'anim', 'pay'], website: ['lang', 'anim', 'pay'], store: ['lang', 'anim', 'fill'], deck: ['lang', 'anim'] })[type] || [];
+    const P = () => PRICES[lang] || PRICES.en;
+    const money = v => '$' + v.toLocaleString(lang === 'uk' ? 'uk-UA' : 'en-US');
+    const range = (lo, hi) => `${money(lo)}–${money(hi).slice(1)}`;
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+    const estimate = () => {
+      const p = P(), f = p.size[cs.type][cs.size] * p.content[cs.content];
+      let [lo, hi] = p.base[cs.type].map(v => v * f);
+      const share = (cs.extras.has('lang') ? p.lang : 0) + (cs.extras.has('anim') ? p.anim : 0);
+      lo *= 1 + share; hi *= 1 + share;
+      if (cs.extras.has('pay')) { lo += p.pay[0]; hi += p.pay[1]; }
+      // наполнение каталога: сколько блоков по 50 товаров при выбранном объёме
+      if (cs.extras.has('fill')) { const b = [[1, 1], [2, 6], [6, 12]][cs.size]; lo += b[0] * p.fill; hi += b[1] * p.fill; }
+      if (cs.urgent) { lo *= 1 + p.urgent; hi *= 1 + p.urgent; }
+      const r = v => Math.round(v / 50) * 50;
+      return [r(lo), r(hi)];
+    };
+    const option = (label, pressed, onPick, note) => {
+      const b = el('button', 'calc-opt');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(pressed));
+      b.append(el('span', '', label));
+      if (note) b.append(el('small', '', note));
+      b.addEventListener('click', onPick);
+      return b;
+    };
+
+    const render = () => {
+      const body = $('#calcBody'), h = $('#calcH');
+      const go = n => { cs.step = n; render(); };
+      const typeN = TYPES.indexOf(cs.type) + 1;
+      body.replaceChildren();
+      calc.classList.toggle('is-result', cs.step === RESULT);
+      $('#calcStep').textContent = cs.step < RESULT ? t('calc.step').replace('{n}', cs.step + 1) : t('calc.res');
+      $('#calcBar').style.width = `${Math.min(cs.step, RESULT) / RESULT * 100}%`;
+      $('#calcBack').hidden = cs.step === 0;
+      $('#calcNext').hidden = cs.step !== 3; // «Далі» нужна только там, где можно выбрать несколько опций
+      $('#calcNav').hidden = cs.step === RESULT;
+
+      if (cs.step === 0) {
+        h.textContent = t('calc.q1');
+        TYPES.forEach((k, i) => body.append(option(t(`svc.${i + 1}.t`), cs.type === k, () => {
+          if (cs.type !== k) { cs.size = null; cs.extras.clear(); }
+          cs.type = k; go(1);
+        })));
+      } else if (cs.step === 1) {
+        h.textContent = t(`calc.q2.${typeN}`);
+        t(`calc.s.${typeN}`).forEach((label, i) => body.append(option(label, cs.size === i, () => { cs.size = i; go(2); })));
+      } else if (cs.step === 2) {
+        h.textContent = t('calc.q3');
+        t('calc.c').forEach((label, i) => body.append(option(label, cs.content === i, () => { cs.content = i; go(3); })));
+      } else if (cs.step === 3) {
+        h.textContent = t('calc.q4');
+        body.append(el('p', 'calc-hint', t('calc.q4hint')));
+        extrasFor(cs.type).forEach(k => {
+          const b = option(t(`calc.x.${k}`), cs.extras.has(k), () => {
+            cs.extras.has(k) ? cs.extras.delete(k) : cs.extras.add(k);
+            b.setAttribute('aria-pressed', String(cs.extras.has(k)));
+          }, k === 'fill' ? t('calc.x.fillNote') : '');
+          body.append(b);
+        });
+      } else if (cs.step === 4) {
+        h.textContent = t('calc.q5');
+        t('calc.u').forEach((label, i) => body.append(option(label, cs.urgent === !!i, () => { cs.urgent = !!i; go(5); })));
+      } else if (cs.step === 5) {
+        // бюджет спрашиваем последним, чтобы он не влиял на ответы об объёме
+        h.textContent = t('calc.q6');
+        t('calc.b').forEach((label, i) => body.append(option(label, cs.budget === i, () => { cs.budget = i; go(RESULT); })));
+      } else {
+        const [lo, hi] = estimate();
+        h.textContent = t('calc.resH');
+        const nodes = [
+          el('p', 'calc-sum', range(lo, hi)),
+          el('p', 'calc-time', `${t('calc.time')}: ${t(`svc.${typeN}.time`)}${cs.urgent ? ' · ' + t('calc.faster') : ''}`)
+        ];
+        // вписывается ли вилка в бюджет: если нет — подсказываем меньший объём или этапы
+        const b = P().budget[cs.budget];
+        if (b) { const ok = b[1] >= lo; nodes.push(el('p', 'calc-fit' + (ok ? ' ok' : ''), t(ok ? 'calc.fit' : 'calc.low'))); }
+        nodes.push(el('p', 'calc-hint', t(cs.type === 'deck' ? 'calc.inclDeck' : 'calc.incl')), el('p', 'calc-hint', t('calc.note')));
+        const acts = el('div', 'calc-acts');
+        const exact = el('button', 'btn');
+        exact.type = 'button';
+        exact.append(el('span', '', t('calc.exact')), el('i', '', '↓'));
+        exact.addEventListener('click', () => toForm(lo, hi));
+        const tg = el('a', 'link');
+        tg.href = 'https://t.me/dsg_pustova'; tg.target = '_blank'; tg.rel = 'noopener';
+        tg.append(el('span', '', t('calc.tg')), document.createTextNode(' '), el('i', '', '↗'));
+        acts.append(exact, tg);
+        const again = el('button', 'calc-back', t('calc.again'));
+        again.type = 'button';
+        again.addEventListener('click', () => { Object.assign(cs, { step: 0, type: null, size: null, content: null, urgent: null, budget: null }); cs.extras.clear(); render(); });
+        nodes.push(acts, again);
+        body.append(...nodes);
+      }
+      $('#calcBack').onclick = () => go(cs.step - 1);
+      $('#calcNext').onclick = () => go(4);
+      typoAll(calc);
+    };
+
+    // Ответы переносим в форму заявки, чтобы она пришла уже с расчётом
+    const toForm = (lo, hi) => {
+      const typeN = TYPES.indexOf(cs.type) + 1;
+      const lines = [
+        `${t('calc.est')}: ${range(lo, hi)}`,
+        `${t(`svc.${typeN}.t`)} · ${t(`calc.s.${typeN}`)[cs.size]}`,
+        t('calc.c')[cs.content],
+        [...cs.extras].map(k => t(`calc.x.${k}`)).join(', '),
+        t('calc.u')[cs.urgent ? 1 : 0],
+        cs.budget !== null ? `${t('calc.budget')}: ${t('calc.b')[cs.budget]}` : ''
+      ].filter(Boolean);
+      calc.close();
+      if (!form) { location.href = 'index.html#contact'; return; }
+      // в форме нет «Презентації» — тогда отмечаем «Ще не знаю»
+      const radios = $$('input[name="service"]', form);
+      (radios[typeN - 1 < 3 ? typeN - 1 : 3] || radios[0]).checked = true;
+      $('#fMsg').value = lines.join('\n');
+      $('#contact').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      setTimeout(() => $('#fName').focus({ preventScroll: true }), 700);
+    };
+
+    $$('[data-open-calc]').forEach(b => b.addEventListener('click', () => { render(); calc.showModal(); }));
+    $$('[data-close-calc]').forEach(b => b.addEventListener('click', () => calc.close()));
+    calc.addEventListener('click', e => { if (e.target === calc) calc.close(); });
+    document.addEventListener('langchange', () => { if (calc.open) render(); });
+  }
+
+  // Одна закреплённая кнопка «Обговорити проєкт»: появляется со второго экрана,
+  // прячется, когда на экране форма заявки (там своя кнопка) и в самом начале страницы
+  const fab = $('.fab'), contact = $('#contact, .c-end');
+  if (fab) {
+    let nearForm = false;
+    const slide = $('.slide'), heroBtn = $('.hero .btn');
+    // кнопка первого экрана реально видна (не закрыта панелью или следующим блоком) — значит, вторая не нужна
+    const heroBtnSeen = () => {
+      if (!heroBtn) return false;
+      const b = heroBtn.getBoundingClientRect();
+      if (b.bottom < 0 || b.top > innerHeight) return false;
+      const x = Math.min(Math.max(b.left + b.width / 2, 1), innerWidth - 1), y = b.top + b.height / 2;
+      const top = document.elementsFromPoint(x, y).find(e => !fab.contains(e));
+      return !!top && heroBtn.contains(top);
+    };
+    const sync = () => {
+      const show = scrollY > innerHeight * 0.9 && !nearForm && !heroBtnSeen();
+      // над красной панелью кнопка становится белой, иначе красное сливается с красным
+      const r = slide && slide.getBoundingClientRect();
+      fab.classList.toggle('on-red', !!r && r.left < innerWidth * 0.5 && r.bottom > innerHeight - 40 && r.top < innerHeight);
+      fab.classList.toggle('on', show);
+      fab.setAttribute('aria-hidden', String(!show));
+      fab.tabIndex = show ? 0 : -1;
+    };
+    if (contact) new IntersectionObserver(([e]) => { nearForm = e.isIntersecting; sync(); }, { rootMargin: '0px 0px -20% 0px' }).observe(contact);
+    // после кадра анимации: панель уже сдвинута, координаты актуальные
+    let queued = false;
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; sync(); }); } }, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+  }
+
   // Шапка: тень/фон после первого экрана
   const hdr = $('.hdr');
   addEventListener('scroll', () => hdr.classList.toggle('solid', scrollY > innerHeight * 0.6), { passive: true });
