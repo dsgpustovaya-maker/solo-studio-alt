@@ -18,6 +18,13 @@
       'alt.slideBtn': 'See work',
       'alt.st1': 'Design', 'alt.st2': 'that sells',
       'alt.nextCase': 'Next case', 'alt.home': 'Home',
+      // заявка прямо из калькулятора
+      'cl.h': 'Get an exact quote',
+      'cl.p': 'Leave your name and how to reach you. I’ll send the exact price within a day, free and with no obligation.',
+      'cl.how': 'How should I contact you?', 'cl.phone': 'Phone',
+      'cl.ph.tg': '@username or phone number', 'cl.ph.wa': '+1 555 000 0000', 'cl.ph.vb': '+380 00 000 0000', 'cl.ph.mail': 'name@email.com', 'cl.ph.phone': '+1 555 000 0000',
+      'cl.send': 'Send the estimate',
+      'cl.done': 'Thank you! Your estimate is with me. I’ll get in touch within a day.',
       // кейс Lumen Villas
       'lumen.metaTitle': 'Lumen Villas — SOLO STUDIO case study',
       'lumen.lead': 'A dark, premium website concept for a Phuket real estate agency: villas and apartments to live in, rent out or invest in.',
@@ -42,6 +49,12 @@
       'alt.slideBtn': 'Дивитись роботи',
       'alt.st1': 'Дизайн,', 'alt.st2': 'що продає',
       'alt.nextCase': 'Наступний кейс', 'alt.home': 'Головна',
+      'cl.h': 'Отримати точний розрахунок',
+      'cl.p': 'Залиште ім’я та як з вами зв’язатися. Протягом дня надішлю точну ціну — безкоштовно й ні до чого не зобов’язує.',
+      'cl.how': 'Як з вами зв’язатися?', 'cl.phone': 'Телефон',
+      'cl.ph.tg': '@username або номер телефону', 'cl.ph.wa': '+380 00 000 0000', 'cl.ph.vb': '+380 00 000 0000', 'cl.ph.mail': 'name@email.com', 'cl.ph.phone': '+380 00 000 0000',
+      'cl.send': 'Надіслати розрахунок',
+      'cl.done': 'Дякую! Ваш розрахунок у мене. Зв’яжуся з вами протягом дня.',
       'lumen.metaTitle': 'Lumen Villas — кейс SOLO STUDIO',
       'lumen.lead': 'Темна преміальна концепція сайту для агентства нерухомості на Пхукеті: вілли й апартаменти, щоб жити, здавати чи інвестувати.',
       'lumen.clientV': 'Агентство нерухомості, Пхукет (концепція)',
@@ -449,19 +462,16 @@
         const b = P().budget[cs.budget];
         if (b) { const ok = b[1] >= lo; nodes.push(el('p', 'calc-fit' + (ok ? ' ok' : ''), t(ok ? 'calc.fit' : 'calc.low'))); }
         nodes.push(el('p', 'calc-hint', t(cs.type === 'deck' ? 'calc.inclDeck' : 'calc.incl')), el('p', 'calc-hint', t('calc.note')));
+        nodes.push(leadForm(lo, hi));
         const acts = el('div', 'calc-acts');
-        const exact = el('button', 'btn');
-        exact.type = 'button';
-        exact.append(el('span', '', t('calc.exact')), el('i', '', '↓'));
-        exact.addEventListener('click', () => toForm(lo, hi));
         const tg = el('a', 'link');
         tg.href = 'https://t.me/dsg_pustova'; tg.target = '_blank'; tg.rel = 'noopener';
         tg.append(el('span', '', t('calc.tg')), document.createTextNode(' '), el('i', '', '↗'));
-        acts.append(exact, tg);
         const again = el('button', 'calc-back', t('calc.again'));
         again.type = 'button';
-        again.addEventListener('click', () => { Object.assign(cs, { step: 0, type: null, size: null, content: null, urgent: null, budget: null }); cs.extras.clear(); render(); });
-        nodes.push(acts, again);
+        again.addEventListener('click', () => { Object.assign(cs, { step: 0, type: null, size: null, content: null, urgent: null, budget: null, sent: false }); cs.extras.clear(); render(); });
+        acts.append(tg, again);
+        nodes.push(acts);
         body.append(...nodes);
       }
       $('#calcBack').onclick = () => go(cs.step - 1);
@@ -469,10 +479,86 @@
       typoAll(calc);
     };
 
-    // Ответы переносим в форму заявки, чтобы она пришла уже с расчётом
-    const toForm = (lo, hi) => {
+    // Заявка прямо из калькулятора: имя + способ связи + контакт → тот же Worker → Telegram.
+    // Все ответы калькулятора уходят в сообщении, чтобы Ольга сразу видела расчёт.
+    const WAYS = [['tg', 'Telegram'], ['wa', 'WhatsApp'], ['vb', 'Viber'], ['mail', 'Email'], ['phone', null]];
+    const lead = { name: '', way: 'tg', contact: '' };
+    const leadForm = (lo, hi) => {
+      const box = el('form', 'calc-lead');
+      box.noValidate = true;
+      if (cs.sent) { box.append(el('p', 'calc-done', t('cl.done'))); return box; }
+      const wayName = k => { const w = WAYS.find(x => x[0] === k); return w[1] || t('cl.phone'); };
+      const field = (id, label, type, value, ph) => {
+        const f = el('label', 'calc-fld');
+        const i = el('input');
+        Object.assign(i, { id, type, value, placeholder: ph || ' ', autocomplete: id === 'clName' ? 'name' : 'on' });
+        f.append(el('span', '', label), i);
+        return [f, i];
+      };
+      const [fN, iN] = field('clName', t('form.name'), 'text', lead.name);
+      iN.addEventListener('input', () => { lead.name = iN.value; iN.removeAttribute('aria-invalid'); });
+      const ways = el('div', 'calc-ways');
+      ways.setAttribute('role', 'radiogroup');
+      ways.setAttribute('aria-label', t('cl.how'));
+      const phType = k => (k === 'mail' ? 'email' : k === 'tg' ? 'text' : 'tel');
+      const [fC, iC] = field('clContact', wayName(lead.way), phType(lead.way), lead.contact, t(`cl.ph.${lead.way}`));
+      iC.addEventListener('input', () => { lead.contact = iC.value; iC.removeAttribute('aria-invalid'); });
+      WAYS.forEach(([k]) => {
+        const b = el('button', 'calc-way', wayName(k));
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(lead.way === k));
+        b.addEventListener('click', () => {
+          lead.way = k;
+          $$('.calc-way', ways).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+          $('span', fC).textContent = wayName(k);
+          iC.type = phType(k);
+          iC.placeholder = t(`cl.ph.${k}`);
+          iC.focus();
+        });
+        ways.append(b);
+      });
+      const hp = el('input', 'hp');
+      Object.assign(hp, { name: 'website', tabIndex: -1, autocomplete: 'off' });
+      hp.setAttribute('aria-hidden', 'true');
+      const err = el('p', 'calc-err');
+      const send = el('button', 'btn');
+      send.type = 'submit';
+      send.append(el('span', '', t('cl.send')), el('i', '', '↗'));
+      box.append(el('h3', '', t('cl.h')), el('p', 'calc-hint', t('cl.p')), fN, el('p', 'calc-how', t('cl.how')), ways, fC, hp, err, send);
+      box.addEventListener('submit', async e => {
+        e.preventDefault();
+        err.textContent = '';
+        const bad = [[iN, !lead.name.trim()], [iC, !lead.contact.trim()]].filter(([, b]) => b).map(([i]) => i);
+        [iN, iC].forEach(i => i.setAttribute('aria-invalid', String(bad.includes(i))));
+        if (bad.length) { err.textContent = t(bad[0] === iN ? 'form.eName' : 'form.eContact'); bad[0].focus(); return; }
+        const done = () => { cs.sent = true; render(); };
+        if (hp.value) { done(); return; } // поле-ловушку заполнил бот
+        const typeN = TYPES.indexOf(cs.type) + 1;
+        const data = {
+          name: lead.name.trim(),
+          contact: `${wayName(lead.way)}: ${lead.contact.trim()}`,
+          service: t(`svc.${typeN}.t`),
+          // первая строка — пометка, что заявка из калькулятора (Worker пересылает message как есть)
+          message: ['🧮 Калькулятор', ...briefLines(lo, hi)].join('\n'),
+          lang, page: location.pathname, createdAt: new Date().toISOString()
+        };
+        send.disabled = true;
+        try {
+          const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+          if (!r.ok) throw new Error(r.status);
+          done();
+        } catch (x) {
+          err.textContent = t('form.eSend');
+          send.disabled = false;
+        }
+      });
+      return box;
+    };
+
+    const briefLines = (lo, hi) => {
       const typeN = TYPES.indexOf(cs.type) + 1;
-      const lines = [
+      return [
         `${t('calc.est')}: ${range(lo, hi)}`,
         `${t(`svc.${typeN}.t`)} · ${t(`calc.s.${typeN}`)[cs.size]}`,
         t('calc.c')[cs.content],
@@ -480,34 +566,12 @@
         t('calc.u')[cs.urgent ? 1 : 0],
         cs.budget !== null ? `${t('calc.budget')}: ${t('calc.b')[cs.budget]}` : ''
       ].filter(Boolean);
-      calc.close();
-      // на странице кейса формы нет: ответы запоминаем и переходим к форме на главной
-      if (!form) {
-        try { sessionStorage.setItem('calcBrief', JSON.stringify({ typeN, msg: lines.join('\n') })); } catch (e) {}
-        location.href = 'index.html#contact';
-        return;
-      }
-      fillForm(typeN, lines.join('\n'), true);
     };
 
     $$('[data-open-calc]').forEach(b => b.addEventListener('click', () => { render(); calc.showModal(); }));
     $$('[data-close-calc]').forEach(b => b.addEventListener('click', () => calc.close()));
     calc.addEventListener('click', e => { if (e.target === calc) calc.close(); });
     document.addEventListener('langchange', () => { if (calc.open) render(); });
-  }
-
-  // Подставляем расчёт в форму заявки: в форме нет «Презентації» — тогда отмечаем «Ще не знаю»
-  function fillForm(typeN, msg, scroll) {
-    const radios = $$('input[name="service"]', form);
-    (radios[typeN - 1 < 3 ? typeN - 1 : 3] || radios[0]).checked = true;
-    $('#fMsg').value = msg;
-    if (scroll) $('#contact').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    setTimeout(() => $('#fName').focus({ preventScroll: true }), 700);
-  }
-  if (form) {
-    let saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem('calcBrief')); sessionStorage.removeItem('calcBrief'); } catch (e) {}
-    if (saved) fillForm(saved.typeN, saved.msg, false);
   }
 
   // Одна кнопка «Розрахувати вартість». На главной это кнопка первого экрана: когда красная панель
