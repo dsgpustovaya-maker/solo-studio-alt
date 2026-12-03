@@ -273,6 +273,49 @@
     addEventListener('load', setTail);
     setTail();
     tick();
+
+    // Объёмное фото «Про мене», как обои на iPhone: рамка чуть наклоняется, портрет внутри смещается
+    // в обратную сторону, по поверхности скользит блик. Компьютер — от мыши, телефон — от наклона (гироскоп).
+    if (aboutPh) {
+      let tx = 0, ty = 0, cx = 0, cy = 0, live = false, raf3d = 0;
+      const step = () => {
+        cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+        aboutPh.style.setProperty('--tx', cx.toFixed(3));
+        aboutPh.style.setProperty('--ty', cy.toFixed(3));
+        raf3d = live || Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(step) : 0;
+      };
+      const kick = () => { if (!raf3d) raf3d = requestAnimationFrame(step); };
+      // считаем эффект только пока фото на экране
+      new IntersectionObserver(([e]) => { live = e.isIntersecting; if (!live) { tx = ty = 0; } kick(); }).observe(aboutPh);
+      // мышь: позиция курсора относительно центра фото, -1…1
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        addEventListener('mousemove', e => {
+          if (!live) return;
+          const r = aboutPh.getBoundingClientRect();
+          tx = clamp((e.clientX - (r.left + r.width / 2)) / innerWidth * 2 * 0.5 + 0.5) * 2 - 1;
+          ty = clamp((e.clientY - (r.top + r.height / 2)) / innerHeight * 2 * 0.5 + 0.5) * 2 - 1;
+          kick();
+        }, { passive: true });
+        document.addEventListener('mouseleave', () => { tx = ty = 0; kick(); });
+      }
+      // телефон: наклон влево-вправо (gamma) и к себе-от себя (beta) относительно положения, в котором его держат
+      let base = null;
+      const onTilt = e => {
+        if (e.gamma == null || !live) return;
+        if (base === null) base = e.beta;
+        tx = Math.max(-1, Math.min(1, e.gamma / 20));
+        ty = Math.max(-1, Math.min(1, (e.beta - base) / 20));
+        base += (e.beta - base) * 0.01; // медленно подстраиваемся под новое положение руки
+        kick();
+      };
+      if (window.DeviceOrientationEvent) {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          // iPhone спрашивает разрешение на датчики только после касания — просим при касании фото
+          aboutPh.addEventListener('click', () => DeviceOrientationEvent.requestPermission()
+            .then(s => { if (s === 'granted') addEventListener('deviceorientation', onTilt); }).catch(() => {}), { once: true });
+        } else addEventListener('deviceorientation', onTilt);
+      }
+    }
   }
 
   // Форма заявки → Cloudflare Worker → Telegram (тот же обработчик, что на основном сайте)
