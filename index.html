@@ -60,7 +60,7 @@
       <div class="hero-foot">
         <p class="hero-lead" data-i18n="alt.lead">Websites, landing pages and online stores for entrepreneurs, public figures and events.</p>
         <p class="cap" data-i18n="hero.place">Ukraine · Europe · US</p>
-        <a class="btn" href="#contact"><span data-i18n="ui.cta">Discuss a project</span><i>↗</i></a>
+        <button class="btn" type="button" data-open-calc><span data-i18n="calc.open">Estimate the cost</span><i>→</i></button>
       </div>
     </div>
   </section>
@@ -243,8 +243,9 @@
   </section>
 </main>
 
-<!-- Одна кнопка связи, закреплена внизу экрана со второго экрана; прячется у формы контактов -->
-<a class="fab btn" href="#contact" aria-hidden="true" tabindex="-1"><span data-i18n="ui.cta">Discuss a project</span><i>↗</i></a>
+<!-- Одна кнопка «Розрахувати вартість»: это кнопка первого экрана, которая срывается и едет вниз (js/main.js);
+     открывает калькулятор, прячется у формы контактов -->
+<button class="fab btn" type="button" data-open-calc aria-hidden="true" tabindex="-1"><span data-i18n="calc.open">Estimate the cost</span><i>→</i></button>
 
 <!-- Калькулятор стоимости: 6 вопросов → вилка и срок → «Отримати точний розрахунок» подставляет ответы в форму -->
 <dialog class="calc" id="calc" aria-labelledby="calcH">

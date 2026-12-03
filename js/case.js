@@ -143,6 +143,18 @@
     </footer>
   </section>`;
 
-  // та же единственная закреплённая кнопка связи, что и на главной
-  main.insertAdjacentHTML('afterend', `<a class="fab btn" href="index.html#contact" aria-hidden="true" tabindex="-1"><span data-i18n="ui.cta">Discuss a project</span><i>↗</i></a>`);
+  // та же единственная закреплённая кнопка «Розрахувати вартість», что и на главной, и окно калькулятора
+  // (ответы калькулятора js/main.js передаёт в форму на главной)
+  main.insertAdjacentHTML('afterend', `<button class="fab btn" type="button" data-open-calc aria-hidden="true" tabindex="-1"><span data-i18n="calc.open">Estimate the cost</span><i>→</i></button>
+<dialog class="calc" id="calc" aria-labelledby="calcH">
+  <button class="calc-x" type="button" data-close-calc aria-label="Close">×</button>
+  <p class="eyebrow" id="calcStep"></p>
+  <div class="calc-bar"><i id="calcBar"></i></div>
+  <h2 id="calcH"></h2>
+  <div class="calc-body" id="calcBody" aria-live="polite"></div>
+  <div class="calc-nav" id="calcNav">
+    <button class="calc-back" type="button" id="calcBack"><span data-i18n="calc.back">← Back</span></button>
+    <button class="btn" type="button" id="calcNext"><span data-i18n="calc.next">Next</span><i>→</i></button>
+  </div>
+</dialog>`);
 })();

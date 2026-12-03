@@ -481,13 +481,13 @@
         cs.budget !== null ? `${t('calc.budget')}: ${t('calc.b')[cs.budget]}` : ''
       ].filter(Boolean);
       calc.close();
-      if (!form) { location.href = 'index.html#contact'; return; }
-      // в форме нет «Презентації» — тогда отмечаем «Ще не знаю»
-      const radios = $$('input[name="service"]', form);
-      (radios[typeN - 1 < 3 ? typeN - 1 : 3] || radios[0]).checked = true;
-      $('#fMsg').value = lines.join('\n');
-      $('#contact').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      setTimeout(() => $('#fName').focus({ preventScroll: true }), 700);
+      // на странице кейса формы нет: ответы запоминаем и переходим к форме на главной
+      if (!form) {
+        try { sessionStorage.setItem('calcBrief', JSON.stringify({ typeN, msg: lines.join('\n') })); } catch (e) {}
+        location.href = 'index.html#contact';
+        return;
+      }
+      fillForm(typeN, lines.join('\n'), true);
     };
 
     $$('[data-open-calc]').forEach(b => b.addEventListener('click', () => { render(); calc.showModal(); }));
@@ -496,7 +496,21 @@
     document.addEventListener('langchange', () => { if (calc.open) render(); });
   }
 
-  // Одна кнопка «Обговорити проєкт». На главной это кнопка первого экрана: когда красная панель
+  // Подставляем расчёт в форму заявки: в форме нет «Презентації» — тогда отмечаем «Ще не знаю»
+  function fillForm(typeN, msg, scroll) {
+    const radios = $$('input[name="service"]', form);
+    (radios[typeN - 1 < 3 ? typeN - 1 : 3] || radios[0]).checked = true;
+    $('#fMsg').value = msg;
+    if (scroll) $('#contact').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    setTimeout(() => $('#fName').focus({ preventScroll: true }), 700);
+  }
+  if (form) {
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem('calcBrief')); sessionStorage.removeItem('calcBrief'); } catch (e) {}
+    if (saved) fillForm(saved.typeN, saved.msg, false);
+  }
+
+  // Одна кнопка «Розрахувати вартість». На главной это кнопка первого экрана: когда красная панель
   // доезжает до неё (или первый экран уходит), она «срывается», падает в угол экрана и едет с нами вниз.
   // Вернулись наверх — улетает обратно на место. У формы заявки прячется (там своя кнопка).
   // На страницах кейсов кнопки на первом экране нет — там она просто появляется со второго экрана.
