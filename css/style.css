@@ -250,7 +250,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---------- Первый экран: замирает, справа выезжает красная панель ---------- */
 .slide { display: none; }
 /* .pin = закреплённый первый экран + пустое место для скролла панели + манифест, который заезжает сверху.
-   --p: панель въехала (0→1), --o: панель уехала влево (0→1). Значения ставит js/main.js. */
+   --p: панель въехала (0→1), --o: панель уехала вверх (0→1). Значения ставит js/main.js. */
 .pin { position: relative; }
 .pin-space { display: none; }
 .fx .pin-space { display: block; height: 320vh; }
@@ -273,11 +273,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .fx .hero-in { transform: translate(calc((var(--p, 0) - var(--o, 0)) * -14%), calc(var(--up, 0) * -1px)); opacity: calc(1.25 - var(--m, 0) * 1.6); }
 .fx .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--navy); opacity: calc(var(--m, 0) * .55); pointer-events: none; }
 .fx .slide { display: block; position: absolute; inset: 0; z-index: 5; background: var(--red); color: #fff;
-  transform: translateX(calc((1 - var(--p, 0) - var(--o, 0)) * 100%)); box-shadow: 0 0 80px rgba(0,0,0, calc(.4 * var(--p, 0) * (1 - var(--o, 0)))); }
+  transform: translate(calc((1 - var(--p, 0)) * 100%), calc(var(--o, 0) * -100%)); box-shadow: 0 0 80px rgba(0,0,0, calc(.4 * var(--p, 0) * (1 - var(--o, 0)))); }
 .slide-in { height: 100%; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: var(--pad); padding: 120px var(--pad) 48px; }
 .slide .tag { color: rgba(255,255,255,.85); }
 .slide-h { grid-row: 2; align-self: center; display: flex; flex-direction: column; font: 900 clamp(56px, 7.8vw, 150px)/.86 var(--display); letter-spacing: -.06em; text-transform: uppercase; }
-.slide-h span { display: block; transform: translateX(calc((1 - var(--p, 0) - var(--o, 0)) * var(--k, 1) * 22vw)); }
+.slide-h span { display: block; transform: translateX(calc((1 - var(--p, 0)) * var(--k, 1) * 22vw)); }
+/* уезжая вверх, содержимое панели чуть отстаёт — получается глубина */
+.fx .slide-in { transform: translateY(calc(var(--o, 0) * 28%)); }
 .slide-h span:nth-child(2) { --k: 1.7; padding-left: 1.1em; }
 .slide-h span:nth-child(3) { --k: 2.4; }
 .slide-foot { grid-row: 3; display: flex; align-items: end; justify-content: space-between; gap: 32px; }
