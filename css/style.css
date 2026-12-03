@@ -450,8 +450,11 @@ body:has(.calc[open]) .fab { opacity: 0; visibility: hidden; }
 .fab.on-red { background: #fff; color: var(--ink); }
 .fab.on-red i { background: var(--red); color: #fff; }
 .fab.on { opacity: 1; translate: none; scale: 1; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+.fab.jump { transition: none; }
+.hero .btn.gone { visibility: hidden; } /* кнопка первого экрана «улетела» вниз и живёт в .fab */
+/* центрируем без transform — его занимает анимация перелёта */
 @media (max-width: 640px) {
-  .fab { left: 50%; right: auto; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); white-space: nowrap; }
+  .fab { left: 0; right: 0; margin-inline: auto; width: max-content; bottom: calc(14px + env(safe-area-inset-bottom)); white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .fab, .calc[open], .calc-body > * { transition: opacity .2s; animation: none; translate: none; scale: none; } }
 

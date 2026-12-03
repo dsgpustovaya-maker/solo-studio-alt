@@ -496,33 +496,61 @@
     document.addEventListener('langchange', () => { if (calc.open) render(); });
   }
 
-  // Одна закреплённая кнопка «Обговорити проєкт»: появляется со второго экрана,
-  // прячется, когда на экране форма заявки (там своя кнопка) и в самом начале страницы
+  // Одна кнопка «Обговорити проєкт». На главной это кнопка первого экрана: когда красная панель
+  // доезжает до неё (или первый экран уходит), она «срывается», падает в угол экрана и едет с нами вниз.
+  // Вернулись наверх — улетает обратно на место. У формы заявки прячется (там своя кнопка).
+  // На страницах кейсов кнопки на первом экране нет — там она просто появляется со второго экрана.
   const fab = $('.fab'), contact = $('#contact, .c-end');
   if (fab) {
-    let nearForm = false;
+    let nearForm = false, free = false, flight = null;
     const slide = $('.slide'), heroBtn = $('.hero .btn');
-    // кнопка первого экрана реально видна (не закрыта панелью или следующим блоком) — значит, вторая не нужна
-    const heroBtnSeen = () => {
-      if (!heroBtn) return false;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const detached = () => {
+      if (!heroBtn) return scrollY > innerHeight * 0.9;
       const b = heroBtn.getBoundingClientRect();
-      if (b.bottom < 0 || b.top > innerHeight) return false;
-      const x = Math.min(Math.max(b.left + b.width / 2, 1), innerWidth - 1), y = b.top + b.height / 2;
-      const top = document.elementsFromPoint(x, y).find(e => !fab.contains(e));
-      return !!top && heroBtn.contains(top);
+      if (b.bottom < 0) return true;                                   // первый экран уже уехал
+      const s = slide && document.documentElement.classList.contains('fx') && slide.getBoundingClientRect();
+      if (s) return s.left < b.right - 8 || s.top < -2;               // панель «толкнула» кнопку
+      return scrollY > innerHeight * 0.5;
+    };
+    // перелёт между местом на первом экране и углом экрана (FLIP: считаем разницу и анимируем к нулю)
+    const fly = (toFree, done) => {
+      if (flight) flight.cancel();
+      fab.classList.add('on', 'jump');
+      const a = heroBtn.getBoundingClientRect(), z = fab.getBoundingClientRect();
+      const dx = a.left - z.left, dy = a.top - z.top;
+      const home = `translate(${dx}px, ${dy}px)`;
+      const frames = toFree
+        ? [{ transform: home }, { transform: `translate(${dx + 6}px, ${dy - 18}px) rotate(-5deg)`, offset: .22, easing: 'cubic-bezier(.5,0,.75,0)' },
+           { transform: 'translate(0, 6px) rotate(2deg)', offset: .8 }, { transform: 'none' }]
+        : [{ transform: 'none' }, { transform: home }];
+      requestAnimationFrame(() => fab.classList.remove('jump'));
+      flight = fab.animate(frames, { duration: toFree ? 950 : 650, easing: toFree ? 'cubic-bezier(.25,.8,.3,1)' : 'cubic-bezier(.6,0,.2,1)', fill: 'both' });
+      flight.onfinish = () => { flight.cancel(); flight = null; done && done(); };
     };
     const sync = () => {
-      const show = scrollY > innerHeight * 0.9 && !nearForm && !heroBtnSeen();
+      const wasFree = free;
+      free = detached();
+      const show = free && !nearForm;
       // над красной панелью кнопка становится белой, иначе красное сливается с красным
       const r = slide && slide.getBoundingClientRect();
       fab.classList.toggle('on-red', !!r && r.left < innerWidth * 0.5 && r.bottom > innerHeight - 40 && r.top < innerHeight);
-      fab.classList.toggle('on', show);
+      if (heroBtn && free !== wasFree && !calm && !nearForm && heroBtn.getBoundingClientRect().bottom > 0) {
+        if (free) { heroBtn.classList.add('gone'); fly(true); }
+        else fly(false, () => { if (!free) { fab.classList.remove('on'); heroBtn.classList.remove('gone'); } });
+      } else {
+        if (!flight) { if (heroBtn) heroBtn.classList.toggle('gone', free); fab.classList.toggle('on', show); }
+      }
+      if (flight && nearForm) { flight.cancel(); flight = null; fab.classList.remove('on'); }
       fab.setAttribute('aria-hidden', String(!show));
       fab.tabIndex = show ? 0 : -1;
     };
     if (contact) new IntersectionObserver(([e]) => { nearForm = e.isIntersecting; sync(); }, { rootMargin: '0px 0px -20% 0px' }).observe(contact);
-    // после кадра анимации: панель уже сдвинута, координаты актуальные
+    // панель доезжает плавно и после остановки скролла, поэтому у первого экрана проверяем каждый кадр;
+    // дальше по странице — только на скролл
     let queued = false;
+    const loop = () => { if (scrollY < innerHeight * 4) sync(); requestAnimationFrame(loop); };
+    if (heroBtn) requestAnimationFrame(loop);
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; sync(); }); } }, { passive: true });
     addEventListener('resize', sync);
     sync();
