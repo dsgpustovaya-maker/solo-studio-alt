@@ -22,8 +22,7 @@
       blocks: [
         { kind: 'wide', items: [['mockup-browser.jpg', 'Featured properties section in a browser window', 'a1'], ['mockup-phones.jpg', 'Three phones with the mobile version', 'a2']] },
         { kind: 'wide', items: [['final-2.jpg', 'Blocks “Invest in comfort”, “Why choose us” and “100% transparent deals”', 'g1'], ['final-3.jpg', 'Block about the agency and a gallery of property photos', 'g2'], ['final-4.jpg', 'How we work, FAQ, request form and footer', 'g3']] },
-        { kind: 'four', eyebrow: 'trust.pathH', items: [['proto-1.jpg', 'Grayscale prototype of the homepage, version 1', 'c1'], ['proto-2.jpg', 'Grayscale prototype of the homepage, version 2', 'c2'], ['dark-1.jpg', 'Dark homepage concept, version 1', 'c3'], ['dark-2.jpg', 'Dark homepage concept, version 2', 'c4']] },
-        { kind: 'logo', items: [['logo.png', 'TRUST Realty Phuket logo: a house outline with a palm tree', 'logo']] }
+        { kind: 'two', eyebrow: 'trust.pathH', items: [['proto-1.jpg', 'Grayscale prototype of the homepage, version 1', 'c1'], ['proto-2.jpg', 'Grayscale prototype of the homepage, version 2', 'c2']] }
       ]
     },
     {

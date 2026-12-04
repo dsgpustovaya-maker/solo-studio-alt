@@ -384,7 +384,9 @@ main { overflow-x: clip; }
   .c-intro, .c-tsr, .c-two, .c-three { grid-template-columns: 1fr; }
   .c-four { grid-template-columns: 1fr 1fr; }
   .c-meta div { grid-template-columns: 96px minmax(0, 1fr); }
-  .c-cover { height: min(72svh, 125vw); }
+  /* на телефоне обложка целиком, во всю ширину, без обрезки и увеличения */
+  .c-cover { height: auto; }
+  .c-cover img, .c-cover video { display: block; height: auto; object-fit: contain; scale: 1; translate: none; }
   .c-next-img { position: static; translate: none; width: 100%; clip-path: none; }
   .c-next-img img { scale: 1; }
 }
