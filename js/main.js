@@ -18,6 +18,7 @@
       'alt.slideBtn': 'See work',
       'alt.st1': 'Design', 'alt.st2': 'that sells',
       'alt.nextCase': 'Next case', 'alt.home': 'Home',
+      'hz.case': 'Case study',
       // заявка прямо из калькулятора
       'cl.h': 'Get an exact quote',
       'cl.p': 'Leave your name and how to reach you. I’ll send the exact price within a day, free and with no obligation.',
@@ -49,6 +50,7 @@
       'alt.slideBtn': 'Дивитись роботи',
       'alt.st1': 'Дизайн,', 'alt.st2': 'що продає',
       'alt.nextCase': 'Наступний кейс', 'alt.home': 'Головна',
+      'hz.case': 'Дивитись кейс',
       'cl.h': 'Отримати точний розрахунок',
       'cl.p': 'Залиште ім’я та як з вами зв’язатися. Протягом дня надішлю точну ціну — безкоштовно й ні до чого не зобов’язує.',
       'cl.how': 'Як з вами зв’язатися?', 'cl.phone': 'Телефон',
@@ -167,21 +169,97 @@
     }));
   });
 
-  // Превью работы за курсором (только мышь)
-  const peek = $('.peek');
-  if (peek && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const img = $('img', peek);
-    let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
-    const loop = () => {
-      cx += (x - cx) * 0.16; cy += (y - cy) * 0.16;
-      peek.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
-      raf = requestAnimationFrame(loop);
+  // Плавный скролл колесом мыши (только компьютер): страница догоняет цель с инерцией,
+  // поэтому быстрое кручение разгоняет её, а остановка — мягкая. Клавиатура, полоса прокрутки и якоря работают как обычно.
+  if (!shot && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const root = document.documentElement;
+    let target = scrollY, cur = scrollY, raf = 0, last = 0;
+    // внутри прокручиваемого блока (калькулятор, телефон в кейсе) колесо крутит сам блок
+    const inner = (el, dy) => {
+      for (; el && el !== document.body && el !== root; el = el.parentElement) {
+        if (!/(auto|scroll)/.test(getComputedStyle(el).overflowY) || el.scrollHeight <= el.clientHeight + 1) continue;
+        if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+      }
+      return false;
     };
-    $$('.idx a').forEach(a => {
-      a.addEventListener('mouseenter', () => { img.src = a.dataset.img; peek.classList.add('on'); });
-      a.addEventListener('mouseleave', () => peek.classList.remove('on'));
+    const step = now => {
+      const dt = Math.min(50, now - (last || now)); last = now;
+      cur += (target - cur) * (1 - Math.exp(-dt / 120));
+      if (Math.abs(target - cur) < 0.5) cur = target;
+      scrollTo({ top: cur, behavior: 'instant' });
+      raf = cur === target ? 0 : requestAnimationFrame(step);
+      if (!raf) last = 0;
+    };
+    addEventListener('wheel', e => {
+      if (e.ctrlKey || $('dialog[open]')) return;
+      let d = e.deltaY;
+      // горизонтальный жест тачпада над лентой работ тоже двигает ленту
+      if (Math.abs(e.deltaX) > Math.abs(d)) { if (!e.target.closest('.hz')) return; d = e.deltaX; }
+      if (inner(e.target, d)) return;
+      if (e.deltaMode === 1) d *= 40; else if (e.deltaMode === 2) d *= innerHeight;
+      e.preventDefault();
+      if (!raf) cur = target = scrollY;
+      target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target + d));
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive: false });
+    addEventListener('scroll', () => { if (!raf) cur = target = scrollY; }, { passive: true });
+  }
+
+  // Лента работ. Компьютер: секция закрепляется, скролл вниз ведёт карточки влево; дошли до конца — сайт листается дальше.
+  // Телефон: карточки листаются пальцем. Картинки внутри рамок отстают от карточек — лёгкий параллакс.
+  const hz = $('.hz');
+  if (hz) {
+    const pinBox = $('.hz-pin', hz), view = $('.hz-view', hz), track = $('.hz-track', hz), bar = $('.hz-bar i', hz);
+    const frames = $$('.hz-img', hz);
+    const desk = matchMedia('(min-width: 901px)');
+    const still = shot || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let dist = 0;
+    const update = () => {
+      let k;
+      if (desk.matches) {
+        const x = Math.min(dist, Math.max(0, -hz.getBoundingClientRect().top));
+        k = dist ? x / dist : 0;
+        track.style.setProperty('--x', x.toFixed(1));
+        if (!still) {
+          const vw = innerWidth;
+          frames.forEach(f => {
+            const r = f.getBoundingClientRect();
+            if (r.right > -100 && r.left < vw + 100) f.firstElementChild.style.setProperty('--px', Math.max(-4, Math.min(4, ((r.left + r.width / 2) / vw - 0.5) * -6)).toFixed(2));
+          });
+        }
+      } else {
+        const m = view.scrollWidth - view.clientWidth;
+        k = m > 0 ? view.scrollLeft / m : 0;
+      }
+      bar.style.setProperty('--k', k.toFixed(4));
+    };
+    const layout = () => {
+      if (desk.matches) {
+        view.scrollLeft = 0;
+        dist = Math.max(0, track.scrollWidth - view.clientWidth);
+        hz.style.height = pinBox.offsetHeight + dist + 'px';
+      } else {
+        dist = 0;
+        hz.style.height = '';
+        track.style.removeProperty('--x');
+      }
+      update();
+    };
+    let queued = false;
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    view.addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', layout);
+    addEventListener('load', layout);
+    // Tab по карточкам: прокручиваем страницу так, чтобы карточка в фокусе оказалась на экране
+    hz.addEventListener('focusin', e => {
+      const card = e.target.closest('.hz-card');
+      if (!card || !desk.matches) return;
+      view.scrollLeft = 0;
+      const x = Math.min(dist, Math.max(0, card.offsetLeft - view.clientWidth / 3));
+      scrollTo({ top: hz.getBoundingClientRect().top + scrollY + x, behavior: 'instant' });
     });
-    addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; if (!raf) { cx = x; cy = y; loop(); } });
+    layout();
   }
 
   // Эффекты скролла: панель на первом экране (--p) и движение крупной фразы (--q)
