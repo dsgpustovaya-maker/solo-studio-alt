@@ -389,15 +389,31 @@
         }, { passive: true });
         document.addEventListener('mouseleave', () => { tx = ty = 0; kick(); });
       }
-      // телефон: наклон влево-вправо (gamma) и к себе-от себя (beta) относительно положения, в котором его держат
+      // телефон: фото поворачивается от прокрутки (работает всегда, без разрешений),
+      // а наклон самого телефона (гироскоп) добавляется сверху, если доступен
+      const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches;
+      let sx = 0, sy = 0, gx = 0, gy = 0;
+      const mix = () => { tx = Math.max(-1, Math.min(1, sx + gx)); ty = Math.max(-1, Math.min(1, sy + gy)); kick(); };
+      if (touch) {
+        const fromScroll = () => {
+          if (!live) return;
+          const r = aboutPh.getBoundingClientRect();
+          const p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) / innerHeight - 0.5) * 2)); // -1 вверху экрана … 1 внизу
+          sy = p * 0.9; sx = p * -0.6;
+          mix();
+        };
+        addEventListener('scroll', fromScroll, { passive: true });
+        new IntersectionObserver(([e]) => { if (e.isIntersecting) fromScroll(); }).observe(aboutPh);
+      }
+      // наклон влево-вправо (gamma) и к себе-от себя (beta) относительно положения, в котором держат телефон
       let base = null;
       const onTilt = e => {
         if (e.gamma == null || !live) return;
         if (base === null) base = e.beta;
-        tx = Math.max(-1, Math.min(1, e.gamma / 20));
-        ty = Math.max(-1, Math.min(1, (e.beta - base) / 20));
+        gx = Math.max(-1, Math.min(1, e.gamma / 20));
+        gy = Math.max(-1, Math.min(1, (e.beta - base) / 20));
         base += (e.beta - base) * 0.01; // медленно подстраиваемся под новое положение руки
-        kick();
+        mix();
       };
       if (window.DeviceOrientationEvent) {
         if (typeof DeviceOrientationEvent.requestPermission === 'function') {
