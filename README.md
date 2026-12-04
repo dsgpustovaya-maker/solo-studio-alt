@@ -2,7 +2,7 @@
 
 Сайт Ольги Пустовой: сайты, лендинги, интернет-магазины и презентации. Статичный HTML без сборки — открывается в любом браузере.
 
-Адрес после включения GitHub Pages: https://dsgpustovaya-maker.github.io/solo-studio-alt/
+Адрес после включения GitHub Pages: https://solostudio.com.ua/
 
 ## Структура
 

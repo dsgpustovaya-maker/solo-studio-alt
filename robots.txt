@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dsgpustovaya-maker.github.io/solo-studio-alt/sitemap.xml
+Sitemap: https://solostudio.com.ua/sitemap.xml
