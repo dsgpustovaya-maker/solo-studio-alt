@@ -233,7 +233,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .idx a { grid-template-columns: 36px minmax(0, 1fr); row-gap: 14px; }
   .idx .g { grid-column: 2; }
   .idx .y { display: none; }
-  .idx img { display: block; grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+  .idx img { display: block; grid-column: 1 / -1; width: 100%; height: auto; border-radius: 12px; } /* целиком, в своих пропорциях */
   .idx a:hover .t { transform: none; }
   .peek { display: none; }
   .svc li { grid-template-columns: 36px minmax(0, 1fr); row-gap: 12px; }
