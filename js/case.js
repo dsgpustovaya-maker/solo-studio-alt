@@ -74,6 +74,7 @@
       id: 'beauty-forum', title: 'Beauty Forum', tag: 'work.tagWeb', year: 2026, k: 'bf', cap: 'bf',
       hero: { src: 'img/cases/beauty-forum/cover.jpg', alt: 'Beauty Forum landing page in a browser window and on a phone: the first screen with a neon portrait and the BEAUTY FORUM title' },
       blocks: [
+        { kind: 'laptop', items: [['desktop-scroll.jpg', 'The full Beauty Forum landing page scrolling on a laptop']] },
         { kind: 'wide', items: [['speakers.jpg', 'Speakers block: two headliners on pink cards with large names and Instagram handles', 'a2'], ['tickets.jpg', 'Ticket prices: Standard, Premium marked as best seller and video recording', 'a3'], ['orgs.jpg', 'Organizers block: three portrait cards, the main organizer in the center', 'a4'], ['mobile.jpg', 'Five phones with the mobile version: first screen, audience, tickets, countdown and FAQ', 'a5']] }
       ]
     }
