@@ -392,6 +392,17 @@ main { overflow-x: clip; }
 .c-phone .phone::-webkit-scrollbar { display: none; }
 .c-phone .phone img { border-radius: 30px; }
 .c-phone figcaption { text-align: center; }
+/* ноутбук: экран 16:10 с длинным скриншотом, который плавно листается сам; навёл мышь — можно листать колесом */
+.c-laptop { display: grid; justify-items: center; }
+.c-laptop .c-fig { width: min(100%, 1040px); }
+.laptop { width: 88%; margin-inline: auto; }
+.lt-lid { padding: 2% 2% 2.6%; background: #16181d; border-radius: 18px 18px 6px 6px; box-shadow: inset 0 0 0 1px #2c2f36, 0 40px 80px -30px rgba(26, 16, 8, .45); }
+.lt-screen { aspect-ratio: 16 / 10; overflow-y: auto; overscroll-behavior: contain; background: #fff; border-radius: 3px; scrollbar-width: none; }
+.lt-screen::-webkit-scrollbar { display: none; }
+.lt-screen img { width: 100%; }
+.lt-base { position: relative; height: clamp(10px, 1.5vw, 18px); margin-inline: -7%; background: linear-gradient(#e2dfd8, #a9a59d); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.lt-base::before { content: ""; position: absolute; left: 50%; top: 0; width: 15%; height: 45%; translate: -50% 0; background: #c9c5bd; border-radius: 0 0 10px 10px; }
+.c-laptop figcaption { margin-top: 22px; text-align: center; }
 
 .c-end { padding-bottom: 0; }
 .c-cta { display: grid; gap: 32px; }

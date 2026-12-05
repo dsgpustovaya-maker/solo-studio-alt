@@ -21,6 +21,7 @@
       hero: { src: 'img/cases/trust/mockup-cover.jpg', alt: 'Trust Realty Phuket website in a browser window and on two phones' },
       blocks: [
         { kind: 'wide', items: [['mockup-browser.jpg', 'Featured properties section in a browser window', 'a1'], ['mockup-phones.jpg', 'Three phones with the mobile version', 'a2']] },
+        { kind: 'laptop', items: [['desktop-scroll.jpg', 'The full Trust Realty Phuket homepage scrolling on a laptop']] },
         { kind: 'wide', items: [['final-2.jpg', 'Blocks “Invest in comfort”, “Why choose us” and “100% transparent deals”', 'g1'], ['final-3.jpg', 'Block about the agency and a gallery of property photos', 'g2'], ['final-4.jpg', 'How we work, FAQ, request form and footer', 'g3']] },
         { kind: 'two', eyebrow: 'trust.pathH', items: [['proto-1.jpg', 'Grayscale prototype of the homepage, version 1', 'c1'], ['proto-2.jpg', 'Grayscale prototype of the homepage, version 2', 'c2']] }
       ]
@@ -30,6 +31,7 @@
       hero: { src: 'img/cases/lumen/mockup-cover.jpg', alt: 'Lumen Villas website in a browser window and on two phones: dark first screen with a villa among palms' },
       blocks: [
         { kind: 'wide', items: [['mockup-browser.jpg', 'Property catalog section in a browser window: photo tiles and an orange accent', 'a1'], ['mockup-phones.jpg', 'Three phones with the mobile version: catalog, first screen and request form', 'a2']] },
+        { kind: 'laptop', items: [['desktop-scroll.jpg', 'The full Lumen Villas homepage scrolling on a laptop']] },
         { kind: 'wide', items: [['final-1.jpg', 'First screen, villa and apartment categories, five benefits', 'g1'], ['final-2.jpg', 'Catalog preview, services and a three-step process over a villa photo', 'g2'], ['final-3.jpg', 'FAQ, request form over a kitchen photo and footer', 'g3']] }
       ]
     },
@@ -38,6 +40,7 @@
       hero: { src: 'img/cases/laperla/cover.jpg', alt: 'Model in a black lace corset with the La Perla logo' },
       link: { href: 'https://luxe-lingerie-ua.com/', key: 'case.live' },
       blocks: [
+        { kind: 'laptop', items: [['design.jpg', 'The full La Perla homepage scrolling on a laptop']] },
         { kind: 'three', items: [['concept-alt.jpg', 'Alternative homepage concept, grayscale prototype', 'g2'], ['prototype-chosen.jpg', 'Grayscale homepage prototype chosen by the client', 'g5'], ['design.jpg', 'Homepage design of the La Perla online store', 'g1']] },
         { kind: 'two', items: [['sarrieri.jpg', 'I.D. Sarrieri brand banner with a model in an embroidered bodysuit', 'g3'], ['sizes.jpg', 'International size chart for bras and briefs', 'g4']] }
       ]
@@ -132,6 +135,9 @@
 
   const block = b => {
     const head = b.eyebrow ? `<p class="eyebrow c-eyebrow"><span>—</span> <span data-i18n="${b.eyebrow}"></span></p>` : '';
+    // ноутбук: длинный скриншот сайта плавно листается внутри экрана (прокрутку включает js/main.js)
+    if (b.kind === 'laptop') return head + `<div class="c-laptop">${b.items.map(it =>
+      `<figure class="c-fig rv"><div class="laptop"><div class="lt-lid"><div class="lt-screen" tabindex="0" aria-label="${it[1]}"><img src="${dir}${it[0]}" alt="${it[1]}" loading="lazy"></div></div><div class="lt-base"></div></div><figcaption data-i18n="lt.cap"></figcaption></figure>`).join('')}</div>`;
     if (b.kind === 'phone') return head + `<div class="c-phone">${b.items.map(it =>
       `<figure class="c-fig rv"><div class="phone"><img src="${dir}${it[0]}" alt="${it[1]}" loading="lazy"></div><figcaption data-i18n="${cap}.${it[2]}"></figcaption></figure>`).join('')}</div>`;
     return head + `<div class="c-grid c-${b.kind}">${b.items.map(it => fig(it, b.kind === 'wide' ? 'par' : '')).join('')}</div>`;

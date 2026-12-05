@@ -18,7 +18,7 @@
       'alt.slideBtn': 'See work',
       'alt.st1': 'Design', 'alt.st2': 'that sells',
       'alt.nextCase': 'Next case', 'alt.home': 'Home',
-      'hz.case': 'Case study', 'wk.metaTitle': 'All work — SOLO STUDIO', 'hz.all': 'See all cases',
+      'hz.case': 'Case study', 'wk.metaTitle': 'All work — SOLO STUDIO', 'hz.all': 'See all cases', 'lt.cap': 'Desktop version',
       // заявка прямо из калькулятора
       'cl.h': 'Get an exact quote',
       'cl.p': 'Leave your name and how to reach you. I’ll send the exact price within a day, free and with no obligation.',
@@ -50,7 +50,7 @@
       'alt.slideBtn': 'Дивитись роботи',
       'alt.st1': 'Дизайн,', 'alt.st2': 'що продає',
       'alt.nextCase': 'Наступний кейс', 'alt.home': 'Головна',
-      'hz.case': 'Дивитись кейс', 'wk.metaTitle': 'Усі роботи — SOLO STUDIO', 'hz.all': 'Дивитись усі кейси',
+      'hz.case': 'Дивитись кейс', 'wk.metaTitle': 'Усі роботи — SOLO STUDIO', 'hz.all': 'Дивитись усі кейси', 'lt.cap': 'Версія для комп’ютера',
       'cl.h': 'Отримати точний розрахунок',
       'cl.p': 'Залиште ім’я та як з вами зв’язатися. Протягом дня надішлю точну ціну — безкоштовно й ні до чого не зобов’язує.',
       'cl.how': 'Як з вами зв’язатися?', 'cl.phone': 'Телефон',
@@ -204,6 +204,37 @@
     }, { passive: false });
     addEventListener('scroll', () => { if (!raf) cur = target = scrollY; }, { passive: true });
   }
+
+  // Ноутбук в кейсе: сайт на экране плавно листается вниз, пауза, обратно наверх — пока ноутбук виден.
+  // Навели мышь или коснулись — прокрутка останавливается, страницу можно листать самому.
+  if (!shot && !matchMedia('(prefers-reduced-motion: reduce)').matches) $$('.lt-screen').forEach(s => {
+    let vis = false, hold = false, dir = 1, wait = 1200, pos = 0, last = 0, raf = 0;
+    const step = now => {
+      const dt = Math.min(50, now - (last || now)); last = now;
+      const max = s.scrollHeight - s.clientHeight;
+      if (!hold && max > 0) {
+        if (wait > 0) wait -= dt;
+        else {
+          // вниз — спокойно (около 15% высоты экрана в секунду), наверх — втрое быстрее
+          pos += dir * s.clientHeight * (dir > 0 ? 0.15 : 0.45) * dt / 1000;
+          if (pos >= max) { pos = max; dir = -1; wait = 1800; }
+          else if (pos <= 0) { pos = 0; dir = 1; wait = 1800; }
+          s.scrollTop = pos;
+        }
+      }
+      raf = vis ? requestAnimationFrame(step) : 0;
+      if (!raf) last = 0;
+    };
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf) raf = requestAnimationFrame(step); }, { threshold: 0.35 }).observe(s);
+    // пауза, пока человек сам что-то делает с экраном (двигает мышь, крутит колесо, касается);
+    // через 2.5 с без действий прокрутка продолжается с того места, где он остановился
+    let tm = 0;
+    const go = () => { hold = false; pos = s.scrollTop; wait = 600; };
+    const touchy = () => { hold = true; clearTimeout(tm); tm = setTimeout(go, 2500); };
+    ['mousemove', 'wheel', 'touchstart', 'touchmove'].forEach(ev => s.addEventListener(ev, touchy, { passive: true }));
+    s.addEventListener('mouseleave', () => { clearTimeout(tm); go(); });
+    s.addEventListener('focus', () => { hold = true; }); s.addEventListener('blur', go);
+  });
 
   // Лента работ (компьютер и телефон): секция закрепляется, прокрутка вниз ведёт карточки влево;
   // дошли до последней — сайт листается дальше вниз. Картинки внутри рамок отстают от карточек — лёгкий параллакс.
