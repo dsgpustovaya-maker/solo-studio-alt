@@ -102,9 +102,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hz-head { width: 100%; display: grid; gap: 18px; }
 .hz-head .big { max-width: none; font-size: clamp(34px, 4.4vw, 76px); }
 .hz-view { min-height: 0; min-width: 0; overflow: hidden; }
-.hz-track { display: flex; height: 100%; padding-inline: var(--pad); width: max-content; transform: translate3d(calc(var(--x, 0) * -1px), 0, 0); will-change: transform; }
-.hz-card { flex: none; width: clamp(320px, 38vw, 680px); height: 100%; padding-inline: clamp(14px, 1.4vw, 24px); border-left: 1px solid var(--line-l); }
-.hz-card:first-child { padding-left: 0; border-left: 0; }
+.hz-track { --cp: clamp(14px, 1.4vw, 24px); display: flex; height: 100%; padding-inline: max(0px, calc(var(--pad) - var(--cp))) var(--pad); width: max-content; transform: translate3d(calc(var(--x, 0) * -1px), 0, 0); will-change: transform; }
+.hz-card { flex: none; width: clamp(320px, 38vw, 680px); height: 100%; padding-inline: var(--cp); border-left: 1px solid var(--line-l); }
+.hz-card:first-child { border-left-color: transparent; }
 .hz-card a { display: flex; flex-direction: column; gap: clamp(16px, 2.4vh, 28px); height: 100%; }
 .hz-txt { display: grid; gap: 10px; justify-items: start; }
 .hz-card .n { font: 500 12px/1 var(--sans); letter-spacing: .16em; color: var(--red); }
@@ -247,17 +247,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .hero-h { font-size: clamp(56px, 18vw, 130px); }
   .hero-foot { grid-template-columns: 1fr; gap: 18px; }
   .hero-foot .cap, .hero-foot .btn { justify-self: start; }
-  /* лента работ на телефоне: листается пальцем, картинки целиком в своих пропорциях */
-  .hz-pin { position: static; height: auto; padding-block: clamp(64px, 14vw, 96px) 48px; overflow: visible; }
-  .hz-view { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; }
-  .hz-view::-webkit-scrollbar { display: none; }
-  .hz-track { height: auto; transform: none; align-items: flex-start; }
-  .hz-card { width: 80vw; height: auto; scroll-snap-align: start; }
+  /* лента работ на телефоне: тоже закрепляется и едет вбок от прокрутки; обложки одного размера 4:3, как на компьютере */
+  .hz-pin { padding-block: 76px 20px; }
+  .hz-view { display: flex; align-items: center; }
+  .hz-track { height: auto; align-items: flex-start; }
+  .hz-card { width: 80vw; height: auto; }
   .hz-card a { height: auto; }
-  .hz-img { aspect-ratio: auto; max-height: none; }
-  .hz-img img { position: static; width: 100%; height: auto; transform: none; }
   .hz-more { align-self: stretch; }
-  .hz-more a { height: 100%; min-height: 60vw; }
+  .hz-more a { height: 100%; }
   .svc li { grid-template-columns: 36px minmax(0, 1fr); row-gap: 12px; }
   .svc p, .svc .m { grid-column: 2; }
   .svc .m { justify-items: start; }

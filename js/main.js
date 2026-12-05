@@ -205,56 +205,44 @@
     addEventListener('scroll', () => { if (!raf) cur = target = scrollY; }, { passive: true });
   }
 
-  // Лента работ. Компьютер: секция закрепляется, скролл вниз ведёт карточки влево; дошли до конца — сайт листается дальше.
-  // Телефон: карточки листаются пальцем. Картинки внутри рамок отстают от карточек — лёгкий параллакс.
+  // Лента работ (компьютер и телефон): секция закрепляется, прокрутка вниз ведёт карточки влево;
+  // дошли до последней — сайт листается дальше вниз. Картинки внутри рамок отстают от карточек — лёгкий параллакс.
   const hz = $('.hz');
   if (hz) {
     const pinBox = $('.hz-pin', hz), view = $('.hz-view', hz), track = $('.hz-track', hz), bar = $('.hz-bar i', hz);
     const frames = $$('.hz-img', hz);
-    const desk = matchMedia('(min-width: 901px)');
     const still = shot || matchMedia('(prefers-reduced-motion: reduce)').matches;
     let dist = 0;
     const update = () => {
-      let k;
-      if (desk.matches) {
-        const x = Math.min(dist, Math.max(0, -hz.getBoundingClientRect().top));
-        k = dist ? x / dist : 0;
-        track.style.setProperty('--x', x.toFixed(1));
-        if (!still) {
-          const vw = innerWidth;
-          frames.forEach(f => {
-            const r = f.getBoundingClientRect();
-            if (r.right > -100 && r.left < vw + 100) f.firstElementChild.style.setProperty('--px', Math.max(-4, Math.min(4, ((r.left + r.width / 2) / vw - 0.5) * -6)).toFixed(2));
-          });
-        }
-      } else {
-        const m = view.scrollWidth - view.clientWidth;
-        k = m > 0 ? view.scrollLeft / m : 0;
-      }
-      bar.style.setProperty('--k', k.toFixed(4));
+      const x = Math.min(dist, Math.max(0, -hz.getBoundingClientRect().top));
+      track.style.setProperty('--x', x.toFixed(1));
+      bar.style.setProperty('--k', (dist ? x / dist : 0).toFixed(4));
+      if (still) return;
+      const vw = innerWidth;
+      frames.forEach(f => {
+        const r = f.getBoundingClientRect();
+        if (r.right > -100 && r.left < vw + 100) f.firstElementChild.style.setProperty('--px', Math.max(-4, Math.min(4, ((r.left + r.width / 2) / vw - 0.5) * -6)).toFixed(2));
+      });
     };
+    let lastW = 0;
     const layout = () => {
-      if (desk.matches) {
-        view.scrollLeft = 0;
-        dist = Math.max(0, track.scrollWidth - view.clientWidth);
-        hz.style.height = pinBox.offsetHeight + dist + 'px';
-      } else {
-        dist = 0;
-        hz.style.height = '';
-        track.style.removeProperty('--x');
-      }
+      // на телефоне resize срабатывает и когда прячется адресная строка — пересчитываем, только если сменилась ширина
+      if (innerWidth === lastW && hz.style.height) return update();
+      lastW = innerWidth;
+      view.scrollLeft = 0;
+      dist = Math.max(0, track.scrollWidth - view.clientWidth);
+      hz.style.height = pinBox.offsetHeight + dist + 'px';
       update();
     };
     let queued = false;
     const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
     addEventListener('scroll', onScroll, { passive: true });
-    view.addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', layout);
-    addEventListener('load', layout);
+    addEventListener('load', () => { lastW = 0; layout(); });
     // Tab по карточкам: прокручиваем страницу так, чтобы карточка в фокусе оказалась на экране
     hz.addEventListener('focusin', e => {
       const card = e.target.closest('.hz-card');
-      if (!card || !desk.matches) return;
+      if (!card) return;
       view.scrollLeft = 0;
       const x = Math.min(dist, Math.max(0, card.offsetLeft - view.clientWidth / 3));
       scrollTo({ top: hz.getBoundingClientRect().top + scrollY + x, behavior: 'instant' });
