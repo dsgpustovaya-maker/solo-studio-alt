@@ -46,7 +46,7 @@
       ]
     },
     {
-      id: 'zilarra', title: 'ZIL’ARRA', tag: 'work.tagShop', year: 2025, note: true,
+      id: 'zilarra', title: 'ZIL’ARRA', tag: 'work.tagShop', year: 2025, note: true, preview: 'img/work/zilarra.mp4',
       hero: { video: 'img/cases/zilarra/cover.mp4', src: 'img/cases/zilarra/poster.jpg', alt: 'ZIL’ARRA brand video: silver rings on a fork' },
       link: { href: 'https://zilarra.com.ua/', key: 'case.live' },
       blocks: [
@@ -103,7 +103,9 @@
   <section class="sec light wk">
     <div class="wrap">
       <ol class="wk-grid">${CASES.map((c, j) => `
-        <li class="hz-card wk-card rv" style="--i:${j % 3}"><a href="${c.id}.html"><span class="hz-img"><img src="img/work/${c.id}.${THUMB[c.id] || 'jpg'}" alt="${c.title}" loading="lazy"></span><span class="hz-txt"><span class="n">${n2(j + 1)}</span><span class="t">${c.title}</span><span class="g"><span data-i18n="${c.tag}"></span> · ${c.year}</span><span class="hz-go"><span data-i18n="hz.case">Case study</span> <i>→</i></span></span></a></li>`).join('')}
+        <li class="hz-card wk-card rv" style="--i:${j % 3}"><a href="${c.id}.html"><span class="hz-img">${c.preview
+          ? `<video src="${c.preview}" poster="img/work/${c.id}.jpg" muted loop playsinline preload="metadata" aria-label="${c.title}"></video>`
+          : `<img src="img/work/${c.id}.${THUMB[c.id] || 'jpg'}" alt="${c.title}" loading="lazy">`}</span><span class="hz-txt"><span class="n">${n2(j + 1)}</span><span class="t">${c.title}</span><span class="g"><span data-i18n="${c.tag}"></span> · ${c.year}</span><span class="hz-go"><span data-i18n="hz.case">Case study</span> <i>→</i></span></span></a></li>`).join('')}
       </ol>
       <p class="more"><a class="link" href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener"><span data-i18n="work.moreH">More on Behance</span> <i>↗</i></a></p>
     </div>

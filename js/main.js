@@ -236,6 +236,14 @@
     s.addEventListener('focus', () => { hold = true; }); s.addEventListener('blur', go);
   });
 
+  // Видео-превью в карточках работ: играет, только пока карточка на экране (при «уменьшении движения» — стоит обложка)
+  if (!shot && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const vio = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause();
+    }), { threshold: 0.2 });
+    $$('.hz-img video').forEach(v => vio.observe(v));
+  }
+
   // Лента работ (компьютер и телефон): секция закрепляется, прокрутка вниз ведёт карточки влево;
   // дошли до последней — сайт листается дальше вниз. Картинки внутри рамок отстают от карточек — лёгкий параллакс.
   const hz = $('.hz');
