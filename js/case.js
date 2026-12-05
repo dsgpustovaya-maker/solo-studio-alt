@@ -66,15 +66,65 @@
       blocks: [
         { kind: 'wide', items: [['cover.webp', 'Cover: ReelsGive wordmark, the two hosts and key benefits in cards', 'g1'], ['format.webp', 'Slide “What makes ReelsGive unique?” with five numbered cards', 'g2'], ['who.webp', 'Slide “ReelsGive suits you if” with Start and Scale audience cards', 'g3']] }
       ]
+    },
+    {
+      id: 'beauty-forum', title: 'Beauty Forum', tag: 'work.tagWeb', year: 2026, k: 'bf', cap: 'bf',
+      hero: { src: 'img/cases/beauty-forum/cover.jpg', alt: 'Beauty Forum landing page in a browser window and on a phone: the first screen with a neon portrait and the BEAUTY FORUM title' },
+      blocks: [
+        { kind: 'wide', items: [['speakers.jpg', 'Speakers block: two headliners on pink cards with large names and Instagram handles', 'a2'], ['tickets.jpg', 'Ticket prices: Standard, Premium marked as best seller and video recording', 'a3'], ['orgs.jpg', 'Organizers block: three portrait cards, the main organizer in the center', 'a4'], ['mobile.jpg', 'Five phones with the mobile version: first screen, audience, tickets, countdown and FAQ', 'a5']] }
+      ]
     }
   ];
+  // Порядок кейсов: первые пять показаны в ленте на главной, все — на странице work.html.
+  // От этого порядка зависят номера (01/08) и «Следующий кейс».
+  const ORDER = ['trust', 'laperla', 'beauty-forum', 'zilarra', 'reelsgive', 'wellness', 'lumen', 'odeja'];
+  CASES.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  // превью для списка работ: img/work/<id>.<ext>
+  const THUMB = { wellness: 'webp', reelsgive: 'webp' };
+  const n2 = v => String(v).padStart(2, '0');
+
+  // Страница «Все работы» (work.html): сетка всех кейсов
+  const list = document.querySelector('main[data-list]');
+  if (list) {
+    list.className = 'case';
+    list.innerHTML = `
+  <section class="c-hero wk-hero">
+    <div class="wrap">
+      <a class="back" href="index.html#work"><i aria-hidden="true">←</i> <span data-i18n="alt.home">Home</span></a>
+      <p class="eyebrow"><span>(${n2(CASES.length)})</span> <span data-i18n="work.h">Selected work</span></p>
+      <h1 class="c-title"><span class="ln"><span data-i18n="ui.backWork">All work</span></span></h1>
+      <p class="c-lead rv" data-i18n="work.lead"></p>
+    </div>
+  </section>
+  <section class="sec light wk">
+    <div class="wrap">
+      <ol class="wk-grid">${CASES.map((c, j) => `
+        <li class="hz-card wk-card rv" style="--i:${j % 3}"><a href="${c.id}.html"><span class="hz-img"><img src="img/work/${c.id}.${THUMB[c.id] || 'jpg'}" alt="${c.title}" loading="lazy"></span><span class="hz-txt"><span class="n">${n2(j + 1)}</span><span class="t">${c.title}</span><span class="g"><span data-i18n="${c.tag}"></span> · ${c.year}</span><span class="hz-go"><span data-i18n="hz.case">Case study</span> <i>→</i></span></span></a></li>`).join('')}
+      </ol>
+      <p class="more"><a class="link" href="https://www.behance.net/dsg_pustovaya" target="_blank" rel="noopener"><span data-i18n="work.moreH">More on Behance</span> <i>↗</i></a></p>
+    </div>
+  </section>
+  <section class="sec dark c-end">
+    <div class="wrap">
+      <div class="c-cta rv">
+        <h2 class="big" data-i18n="case.next">Want a project like this?</h2>
+        <div class="c-cta-row"><a class="btn" href="index.html#contact"><span data-i18n="ui.cta">Discuss a project</span><i>↗</i></a></div>
+      </div>
+    </div>
+    <footer class="foot wrap">
+      <span>© <span class="year">2026</span> SOLO STUDIO</span>
+      <a href="index.html" data-i18n="alt.home">Home</a>
+    </footer>
+  </section>`;
+    addCalc(list);
+    return;
+  }
 
   const main = document.querySelector('main[data-case]');
   if (!main) return;
   const i = CASES.findIndex(c => c.id === main.dataset.case);
   const c = CASES[i], next = CASES[(i + 1) % CASES.length];
   const k = c.k || c.id, cap = c.cap || c.id, dir = `img/cases/${c.dir || c.id}/`;
-  const n2 = v => String(v).padStart(2, '0');
 
   const fig = ([file, alt, key], cls = '') =>
     `<figure class="c-fig rv ${cls}"><div class="c-img"><img src="${dir}${file}" alt="${alt}" loading="lazy"></div>` +
@@ -95,7 +145,7 @@
   main.innerHTML = `
   <section class="c-hero">
     <div class="wrap">
-      <a class="back" href="index.html#work"><i aria-hidden="true">←</i> <span data-i18n="ui.backWork">All work</span></a>
+      <a class="back" href="work.html"><i aria-hidden="true">←</i> <span data-i18n="ui.backWork">All work</span></a>
       <p class="eyebrow"><span>(${n2(i + 1)}/${n2(CASES.length)})</span> <span data-i18n="${c.tag}"></span> <span>· ${c.year}</span></p>
       <h1 class="c-title">${c.title.split(' ').map(w => `<span class="ln"><span>${w}</span></span>`).join(' ')}</h1>
       <div class="c-intro">
@@ -142,9 +192,11 @@
     </footer>
   </section>`;
 
+  addCalc(main);
+
   // та же единственная закреплённая кнопка «Розрахувати вартість», что и на главной, и окно калькулятора
-  // (ответы калькулятора js/main.js передаёт в форму на главной)
-  main.insertAdjacentHTML('afterend', `<button class="fab btn" type="button" data-open-calc aria-hidden="true" tabindex="-1"><span data-i18n="calc.open">Estimate the cost</span><i>→</i></button>
+  function addCalc(el) {
+  el.insertAdjacentHTML('afterend', `<button class="fab btn" type="button" data-open-calc aria-hidden="true" tabindex="-1"><span data-i18n="calc.open">Estimate the cost</span><i>→</i></button>
 <dialog class="calc" id="calc" aria-labelledby="calcH">
   <button class="calc-x" type="button" data-close-calc aria-label="Close">×</button>
   <p class="eyebrow" id="calcStep"></p>
@@ -156,4 +208,5 @@
     <button class="btn" type="button" id="calcNext"><span data-i18n="calc.next">Next</span><i>→</i></button>
   </div>
 </dialog>`);
+  }
 })();

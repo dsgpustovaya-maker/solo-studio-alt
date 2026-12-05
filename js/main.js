@@ -18,7 +18,7 @@
       'alt.slideBtn': 'See work',
       'alt.st1': 'Design', 'alt.st2': 'that sells',
       'alt.nextCase': 'Next case', 'alt.home': 'Home',
-      'hz.case': 'Case study',
+      'hz.case': 'Case study', 'wk.metaTitle': 'All work — SOLO STUDIO', 'hz.all': 'See all cases',
       // заявка прямо из калькулятора
       'cl.h': 'Get an exact quote',
       'cl.p': 'Leave your name and how to reach you. I’ll send the exact price within a day, free and with no obligation.',
@@ -50,7 +50,7 @@
       'alt.slideBtn': 'Дивитись роботи',
       'alt.st1': 'Дизайн,', 'alt.st2': 'що продає',
       'alt.nextCase': 'Наступний кейс', 'alt.home': 'Головна',
-      'hz.case': 'Дивитись кейс',
+      'hz.case': 'Дивитись кейс', 'wk.metaTitle': 'Усі роботи — SOLO STUDIO', 'hz.all': 'Дивитись усі кейси',
       'cl.h': 'Отримати точний розрахунок',
       'cl.p': 'Залиште ім’я та як з вами зв’язатися. Протягом дня надішлю точну ціну — безкоштовно й ні до чого не зобов’язує.',
       'cl.how': 'Як з вами зв’язатися?', 'cl.phone': 'Телефон',
