@@ -175,7 +175,7 @@ window.I18N = {
 
     'faq.h': 'FAQ',
     'faq.items': [
-      { q: 'How much does a website cost?', a: 'A landing page starts at $900, a website at $2,000 and an online store at $3,000. I’ll quote an exact price after a short brief.' },
+      { q: 'How much does a website cost?', a: 'It depends on the scope. Press “Estimate the cost”: six questions give you a rough range in about a minute. I’ll quote an exact price after a short brief.' },
       { q: 'How long does it take?', a: 'A landing page takes 10–15 working days, a website 3–5 weeks and an online store 4–8 weeks.' },
       { q: 'Which platform do you use?', a: 'It depends on the project’s tasks. I design in Figma, and we choose the platform together for each project: Webflow, Weblium, Horoshop or code, depending on your goals, budget and how you plan to update the site.' },
       { q: 'How does payment work?', a: '50% upfront and 50% before handover. Larger projects are paid in stages.' },
@@ -503,7 +503,7 @@ window.I18N = {
 
     'faq.h': 'Питання',
     'faq.items': [
-      { q: 'Скільки коштує сайт?', a: 'Лендинг коштує від $500, сайт від $1 000, інтернет-магазин від $1 800. Точну ціну назву після короткого брифу.' },
+      { q: 'Скільки коштує сайт?', a: 'Залежить від обсягу. Натисніть «Розрахувати вартість»: шість запитань, і за хвилину ви побачите орієнтовну вилку. Точну ціну назву після короткого брифу.' },
       { q: 'Скільки триває робота?', a: 'Лендинг займає 10–15 робочих днів, сайт 3–5 тижнів, інтернет-магазин 4–8 тижнів.' },
       { q: 'На якій платформі ви робите сайти?', a: 'Залежить від поставлених задач. Дизайн роблю у Figma, а платформу в кожному випадку обговорюємо з вами: Webflow, Weblium, Хорошоп або код — залежно від цілей, бюджету і того, як ви плануєте оновлювати сайт.' },
       { q: 'Як відбувається оплата?', a: '50% передоплати і 50% перед передачею. Великі проєкти оплачуються етапами.' },

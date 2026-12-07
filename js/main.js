@@ -3,6 +3,12 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
+  // Статистика: события уходят в Google Analytics 4, если на странице есть gtag (подключается в <head>).
+  // Без счётчика вызовы просто ничего не делают.
+  const track = (name, params = {}) => {
+    try { if (typeof window.gtag === 'function') window.gtag('event', name, { page_path: location.pathname, ...params }); } catch (e) {}
+  };
+
   // Новые строки, которых нет на основном сайте
   const ALT = {
     en: {
@@ -477,6 +483,7 @@
       try {
         const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
         if (!r.ok) throw new Error(r.status);
+        track('generate_lead', { lead_source: 'form', service: data.service || '' });
         done();
       } catch (err) {
         $('#eSend').classList.add('show');
@@ -533,7 +540,14 @@
 
     const render = () => {
       const body = $('#calcBody'), h = $('#calcH');
-      const go = n => { cs.step = n; render(); };
+      const go = n => {
+        // воронка калькулятора: до какого вопроса дошли и сколько увидели итог
+        if (n > cs.step) {
+          if (n === RESULT) { const [lo, hi] = estimate(); track('calc_result', { service: cs.type, value_low: lo, value_high: hi, currency: 'USD' }); }
+          else track('calc_step', { step: n + 1, service: cs.type || '' });
+        }
+        cs.step = n; render();
+      };
       const typeN = TYPES.indexOf(cs.type) + 1;
       body.replaceChildren();
       calc.classList.toggle('is-result', cs.step === RESULT);
@@ -668,6 +682,7 @@
         try {
           const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
           if (!r.ok) throw new Error(r.status);
+          track('generate_lead', { lead_source: 'calculator', service: cs.type, value_low: lo, value_high: hi, currency: 'USD' });
           done();
         } catch (x) {
           err.textContent = t('form.eSend');
@@ -689,7 +704,12 @@
       ].filter(Boolean);
     };
 
-    $$('[data-open-calc]').forEach(b => b.addEventListener('click', () => { render(); calc.showModal(); }));
+    // откуда открыли калькулятор: первый экран, блок услуг или плавающая кнопка
+    const where = b => b.classList.contains('fab') ? 'floating' : b.closest('#services') ? 'services' : b.closest('.hero') ? 'hero' : 'other';
+    $$('[data-open-calc]').forEach(b => b.addEventListener('click', () => {
+      track('calc_open', { button: where(b) });
+      render(); calc.showModal();
+    }));
     $$('[data-close-calc]').forEach(b => b.addEventListener('click', () => calc.close()));
     calc.addEventListener('click', e => { if (e.target === calc) calc.close(); });
     document.addEventListener('langchange', () => { if (calc.open) render(); });
